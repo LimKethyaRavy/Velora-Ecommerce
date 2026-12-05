@@ -11,15 +11,32 @@ class SupplierController extends Controller
 {
   
      
-    public function index()
+    public function index(Request $request)
     {
-        $suppliers = Suppliers::withCount(
-            'products'
-        )->get();
+        $query = Suppliers::withCount('products');
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('contact_name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->input('status') === 'active') {
+            $query->where('is_active', true);
+        } elseif ($request->input('status') === 'inactive') {
+            $query->where('is_active', false);
+        }
+
+        $suppliers = $query->orderBy('id')->paginate(10);
 
         return response()->json([
             'success' => true,
-            'data' => $suppliers
+            'data' => $suppliers,
         ]);
     }
 
@@ -76,7 +93,7 @@ class SupplierController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'contact_name' => 'required|string|max:255',
-            'email' => 'nullable|email|unique:suppliers,email',
+            'email' => 'nullable|email',
             'phone' => 'nullable|string',
             'address' => 'nullable|string'
         ]);
