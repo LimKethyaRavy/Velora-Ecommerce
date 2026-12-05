@@ -2,9 +2,9 @@ import axios, { Axios } from "axios";
 
 const API_URL = 'http://127.0.0.1:8000/api/suppliers';
 
-export const getSupplier = async() => {
+export const getSupplier = async(params) => {
 
-    const response = await axios.get(`${API_URL}/all`);
+    const response = await axios.get(`${API_URL}/all`, { params });
 
     return response.data;
 }

@@ -23,6 +23,8 @@ import {
   Phone,
   MapPin,
   Loader2,
+  Building2,
+  User,
 } from "lucide-react";
 
 const Supplier = () => {
@@ -64,20 +66,21 @@ const Supplier = () => {
         status: status === "all" ? undefined : status,
       });
 
-      const rows = Array.isArray(response?.data)
-        ? response.data
-        : Array.isArray(response)
-          ? response
+      const body = response?.data ?? response;
+      const rows = Array.isArray(body?.data)
+        ? body.data
+        : Array.isArray(body)
+          ? body
           : [];
 
       setSuppliers(rows);
 
       setPagination({
-        currentPage: 1,
-        last_page: 1,
-        total: rows.length,
-        from: rows.length ? 1 : 0,
-        to: rows.length,
+        currentPage: body?.current_page ?? page,
+        last_page: body?.last_page ?? 1,
+        total: body?.total ?? rows.length,
+        from: body?.from ?? (rows.length ? 1 : 0),
+        to: body?.to ?? rows.length,
       });
     } catch (error) {
       console.log(error);
@@ -238,20 +241,47 @@ const Supplier = () => {
     },
   ];
 
+  /* ---------------- UI helpers (appearance only) ---------------- */
+
+  const statusTabs = [
+    { value: "all", label: "All" },
+    { value: "active", label: "Active" },
+    { value: "inactive", label: "Inactive" },
+  ];
+
+  const inputClass =
+    "w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-100";
+
+  const avatar = (item, size = "h-11 w-11") => (
+    <div
+      className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-100 to-violet-50 text-sm font-semibold text-violet-700 ring-1 ring-violet-200/70`}
+    >
+      {item.name?.slice(0, 2).toUpperCase()}
+    </div>
+  );
+
   const statusBadge = (active) => (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${active ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${
+        active
+          ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+          : "bg-amber-50 text-amber-700 ring-amber-200"
+      }`}
     >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${active ? "bg-emerald-500" : "bg-amber-500"}`}
+      />
       {active ? "Active" : "Inactive"}
     </span>
   );
+
   const actions = (item) => (
     <div className="flex items-center gap-1">
       <button
         type="button"
         aria-label={`Edit ${item.name}`}
         onClick={() => openEdit(item)}
-        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+        className="rounded-lg p-2 text-slate-500 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
       >
         <Pencil size={16} />
       </button>
@@ -259,7 +289,7 @@ const Supplier = () => {
         type="button"
         aria-label={`Delete ${item.name}`}
         onClick={() => handleDelete(item)}
-        className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"
+        className="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-200"
       >
         <Trash2 size={16} />
       </button>
@@ -267,17 +297,18 @@ const Supplier = () => {
   );
 
   return (
-    <div className="min-w-0 w-full bg-[#f8f9fb] p-4 text-slate-900 sm:p-6 xl:p-8">
+    <div className="min-h-screen min-w-0 w-full bg-[#f6f7fb] p-4 text-slate-900 sm:p-6 xl:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        {/* Header */}
+        <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-violet-600">
+            <p className="mb-2 text-sm font-medium text-violet-600">
               Inventory / Partners
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Supplier Management
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Suppliers
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-500">
               Manage your fashion suppliers and their contact details.
             </p>
           </div>
@@ -285,87 +316,113 @@ const Supplier = () => {
             <button
               onClick={loadSupplier}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
             >
               <RefreshCw size={16} className={loading ? "animate-spin" : ""} />{" "}
               Refresh
             </button>
             <button
               onClick={openAdd}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-slate-950/10 transition hover:bg-violet-700 hover:shadow-violet-700/25"
             >
               <Plus size={17} /> Add Supplier
             </button>
           </div>
         </header>
 
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Stats */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {cards.map(({ label, value, icon: Icon, iconClass, caption }) => (
             <div
               key={label}
-              className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+              className="group relative overflow-hidden rounded-3xl border border-white bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] ring-1 ring-slate-100"
             >
-              <div className="flex items-start justify-between">
-                <p className="text-sm text-slate-500">{label}</p>
-                <span className={`rounded-xl p-2.5 ${iconClass}`}>
-                  <Icon size={19} />
+              <div className="flex items-center gap-4">
+                <span className={`rounded-2xl p-3 ${iconClass}`}>
+                  <Icon size={22} />
                 </span>
+                <div className="min-w-0">
+                  <p className="text-sm text-slate-500">{label}</p>
+                  <p className="text-3xl font-semibold tracking-tight">
+                    {value}
+                  </p>
+                </div>
               </div>
-              <p className="mt-3 text-3xl font-semibold tracking-tight">
-                {value}
+              <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-400">
+                {caption}
               </p>
-              <p className="mt-1 text-xs text-slate-400">{caption}</p>
             </div>
           ))}
         </section>
-        <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+
+        {/* Directory */}
+        <section className="overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] ring-1 ring-slate-100">
+          {/* Toolbar */}
+          <div className="flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="text-lg font-semibold">All Suppliers</h2>
-              <p className="text-xs text-slate-500">Your supplier directory</p>
+              <h2 className="text-lg font-semibold tracking-tight">
+                All Suppliers
+              </h2>
+              <p className="text-sm text-slate-500">Your supplier directory</p>
             </div>
-            <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
-              <label className="relative flex-1 lg:w-72">
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+              <label className="relative flex-1 lg:w-80">
                 <Search
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
                 <input
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search suppliers..."
-                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                  className={inputClass}
                 />
               </label>
-              <select
-                value={status}
-                onChange={(e) => changeStatus(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+              <div
+                role="group"
+                aria-label="Filter by status"
+                className="inline-flex rounded-xl bg-slate-100 p-1"
               >
-                <option value="all">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
+                {statusTabs.map((tab) => (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => changeStatus(tab.value)}
+                    aria-pressed={status === tab.value}
+                    className={`flex-1 rounded-lg px-3.5 py-1.5 text-sm font-medium transition sm:flex-none ${
+                      status === tab.value
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
+
           {loading ? (
-            <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-slate-500">
-              <Loader2 className="animate-spin" size={19} /> Loading
-              suppliers...
+            <div className="flex min-h-72 items-center justify-center gap-2 border-t border-slate-100 text-sm text-slate-500">
+              <Loader2 className="animate-spin text-violet-600" size={19} />{" "}
+              Loading suppliers...
             </div>
           ) : suppliers.length === 0 ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-2 px-4 text-center">
-              <Users size={30} className="text-slate-300" />
-              <p className="font-medium">No suppliers found</p>
-              <p className="text-sm text-slate-500">
+            <div className="flex min-h-72 flex-col items-center justify-center gap-3 border-t border-slate-100 px-4 text-center">
+              <span className="rounded-2xl bg-violet-50 p-4 text-violet-600">
+                <Users size={28} />
+              </span>
+              <p className="text-base font-semibold">No suppliers found</p>
+              <p className="max-w-xs text-sm text-slate-500">
                 Try another search or add your first supplier.
               </p>
             </div>
           ) : (
             <>
-              <div className="hidden overflow-x-auto lg:block">
+              {/* Desktop table */}
+              <div className="hidden overflow-x-auto border-t border-slate-100 lg:block">
                 <table className="w-full min-w-[850px] text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="bg-slate-50/80 text-xs font-medium text-slate-500">
                     <tr>
                       {[
                         "Supplier",
@@ -376,7 +433,7 @@ const Supplier = () => {
                         "Status",
                         "Actions",
                       ].map((h) => (
-                        <th key={h} className="px-5 py-4 font-semibold">
+                        <th key={h} className="px-6 py-3.5 font-medium">
                           {h}
                         </th>
                       ))}
@@ -384,12 +441,13 @@ const Supplier = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {suppliers.map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-50/70">
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-700">
-                              {item.name?.slice(0, 2).toUpperCase()}
-                            </div>
+                      <tr
+                        key={item.id}
+                        className="group transition hover:bg-violet-50/40"
+                      >
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3.5">
+                            {avatar(item)}
                             <div className="min-w-0">
                               <p className="font-semibold text-slate-900">
                                 {item.name}
@@ -400,38 +458,49 @@ const Supplier = () => {
                             </div>
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {item.contact_name || "—"}
+                        <td className="px-6 py-4 text-slate-700">
+                          {item.contact_name || (
+                            <span className="text-slate-300">—</span>
+                          )}
                         </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {item.email || "—"}
+                        <td className="px-6 py-4 text-slate-600">
+                          {item.email || (
+                            <span className="text-slate-300">—</span>
+                          )}
                         </td>
-                        <td className="px-5 py-4 whitespace-nowrap text-slate-600">
-                          {item.phone || "—"}
+                        <td className="whitespace-nowrap px-6 py-4 text-slate-600">
+                          {item.phone || (
+                            <span className="text-slate-300">—</span>
+                          )}
                         </td>
                         <td
-                          className="max-w-48 truncate px-5 py-4 text-slate-600"
+                          className="max-w-48 truncate px-6 py-4 text-slate-600"
                           title={item.address || ""}
                         >
-                          {item.address || "—"}
+                          {item.address || (
+                            <span className="text-slate-300">—</span>
+                          )}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-6 py-4">
                           {statusBadge(Boolean(item.is_active))}
                         </td>
-                        <td className="px-5 py-4">{actions(item)}</td>
+                        <td className="px-6 py-4">{actions(item)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div className="divide-y divide-slate-100 lg:hidden">
+
+              {/* Mobile cards */}
+              <div className="space-y-3 border-t border-slate-100 bg-slate-50/50 p-3 sm:p-4 lg:hidden">
                 {suppliers.map((item) => (
-                  <article key={item.id} className="space-y-3 p-4">
+                  <article
+                    key={item.id}
+                    className="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100"
+                  >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-700">
-                          {item.name?.slice(0, 2).toUpperCase()}
-                        </div>
+                        {avatar(item)}
                         <div className="min-w-0">
                           <h3 className="truncate font-semibold">
                             {item.name}
@@ -441,18 +510,33 @@ const Supplier = () => {
                       </div>
                       {statusBadge(Boolean(item.is_active))}
                     </div>
-                    <div className="space-y-2 break-words text-sm text-slate-600">
-                      <p>{item.contact_name || "No contact person"}</p>
-                      <p className="flex items-start gap-2">
-                        <Mail size={15} className="mt-0.5 shrink-0" />
+                    <div className="space-y-2.5 break-words text-sm text-slate-600">
+                      <p className="flex items-start gap-2.5">
+                        <User
+                          size={15}
+                          className="mt-0.5 shrink-0 text-slate-400"
+                        />
+                        {item.contact_name || "No contact person"}
+                      </p>
+                      <p className="flex items-start gap-2.5">
+                        <Mail
+                          size={15}
+                          className="mt-0.5 shrink-0 text-slate-400"
+                        />
                         {item.email || "—"}
                       </p>
-                      <p className="flex items-start gap-2">
-                        <Phone size={15} className="mt-0.5 shrink-0" />
+                      <p className="flex items-start gap-2.5">
+                        <Phone
+                          size={15}
+                          className="mt-0.5 shrink-0 text-slate-400"
+                        />
                         {item.phone || "—"}
                       </p>
-                      <p className="flex items-start gap-2">
-                        <MapPin size={15} className="mt-0.5 shrink-0" />
+                      <p className="flex items-start gap-2.5">
+                        <MapPin
+                          size={15}
+                          className="mt-0.5 shrink-0 text-slate-400"
+                        />
                         {item.address || "—"}
                       </p>
                     </div>
@@ -464,27 +548,36 @@ const Supplier = () => {
               </div>
             </>
           )}
-          <footer className="flex flex-col gap-3 border-t border-slate-100 p-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+
+          {/* Pagination */}
+          <footer className="flex flex-col gap-3 border-t border-slate-100 p-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p>
-              Showing {pagination.from}–{pagination.to} of {pagination.total}{" "}
+              Showing{" "}
+              <span className="font-medium text-slate-900">
+                {pagination.from}–{pagination.to}
+              </span>{" "}
+              of{" "}
+              <span className="font-medium text-slate-900">
+                {pagination.total}
+              </span>{" "}
               suppliers
             </p>
             <div className="flex items-center gap-2">
               <button
                 disabled={loading || page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="rounded-lg border border-slate-200 p-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-slate-200 bg-white p-2 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Previous page"
               >
                 <ChevronLeft size={17} />
               </button>
-              <span className="px-2 text-xs">
+              <span className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700">
                 Page {pagination.currentPage} of {pagination.last_page}
               </span>
               <button
                 disabled={loading || page >= pagination.last_page}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded-lg border border-slate-200 p-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-slate-200 bg-white p-2 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Next page"
               >
                 <ChevronRight size={17} />
@@ -493,9 +586,11 @@ const Supplier = () => {
           </footer>
         </section>
       </div>
+
+      {/* Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-6"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget && !saving) setModalOpen(false);
           }}
@@ -504,34 +599,48 @@ const Supplier = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="supplier-modal-title"
-            className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+            className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-100 sm:rounded-3xl"
           >
-            <div className="mb-5 flex items-start justify-between">
-              <div>
-                <h2 id="supplier-modal-title" className="text-xl font-semibold">
-                  {editing ? "Edit Supplier" : "Add Supplier"}
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Enter your supplier information below.
-                </p>
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-7">
+              <div className="flex items-center gap-4">
+                <span className="rounded-2xl bg-violet-50 p-3 text-violet-700">
+                  <Building2 size={22} />
+                </span>
+                <div>
+                  <h2
+                    id="supplier-modal-title"
+                    className="text-xl font-semibold tracking-tight"
+                  >
+                    {editing ? "Edit Supplier" : "Add Supplier"}
+                  </h2>
+                  <p className="mt-0.5 text-sm text-slate-500">
+                    Enter your supplier information below.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 disabled={saving}
                 aria-label="Close"
-                className="rounded-lg p-2 hover:bg-slate-100"
+                className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 <X size={19} />
               </button>
             </div>
-            <form onSubmit={handleSave} className="space-y-4">
+
+            <form onSubmit={handleSave} className="space-y-5 p-5 sm:p-7">
               <div className="grid gap-4 sm:grid-cols-2">
                 {[
-                  { name: "name", label: "Supplier name", required: true },
-                  { name: "contact_name", label: "Contact person" },
-                  { name: "email", label: "Email", type: "email" },
-                  { name: "phone", label: "Phone", type: "tel" },
+                  {
+                    name: "name",
+                    label: "Supplier name",
+                    required: true,
+                    icon: Building2,
+                  },
+                  { name: "contact_name", label: "Contact person", icon: User },
+                  { name: "email", label: "Email", type: "email", icon: Mail },
+                  { name: "phone", label: "Phone", type: "tel", icon: Phone },
                 ].map((field) => (
                   <label
                     key={field.name}
@@ -539,50 +648,76 @@ const Supplier = () => {
                   >
                     {field.label}
                     {field.required && " *"}
-                    <input
-                      name={field.name}
-                      type={field.type || "text"}
-                      required={field.required}
-                      value={form[field.name]}
-                      onChange={updateField}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                    />
+                    <span className="relative mt-1.5 block">
+                      <field.icon
+                        size={16}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+                      <input
+                        name={field.name}
+                        type={field.type || "text"}
+                        required={field.required}
+                        value={form[field.name]}
+                        onChange={updateField}
+                        className={inputClass}
+                      />
+                    </span>
                   </label>
                 ))}
               </div>
+
               <label className="block text-sm font-medium text-slate-700">
                 Address
-                <textarea
-                  name="address"
-                  value={form.address}
-                  onChange={updateField}
-                  rows={3}
-                  className="mt-1.5 w-full resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                />
+                <span className="relative mt-1.5 block">
+                  <MapPin
+                    size={16}
+                    className="absolute left-3.5 top-3.5 text-slate-400"
+                  />
+                  <textarea
+                    name="address"
+                    value={form.address}
+                    onChange={updateField}
+                    rows={3}
+                    className={`${inputClass} resize-y`}
+                  />
+                </span>
               </label>
-              <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
-                <input
-                  name="is_active"
-                  type="checkbox"
-                  checked={form.is_active}
-                  onChange={updateField}
-                  className="h-4 w-4 accent-violet-600"
-                />{" "}
-                Active supplier
+
+              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 transition hover:border-slate-300">
+                <span>
+                  <span className="block text-sm font-medium text-slate-800">
+                    Active supplier
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    Inactive suppliers stay in your directory.
+                  </span>
+                </span>
+                <span className="relative inline-flex shrink-0">
+                  <input
+                    name="is_active"
+                    type="checkbox"
+                    checked={form.is_active}
+                    onChange={updateField}
+                    className="peer sr-only"
+                  />
+                  <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-focus-visible:ring-4 peer-focus-visible:ring-violet-100" />
+                  <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+                </span>
               </label>
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
                   disabled={saving}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium"
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium transition hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50"
+                  className="rounded-xl bg-slate-950 px-6 py-2.5 text-sm font-medium text-white shadow-lg shadow-slate-950/10 transition hover:bg-violet-700 disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."

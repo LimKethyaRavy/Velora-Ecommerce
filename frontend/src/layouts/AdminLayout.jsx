@@ -23,7 +23,7 @@ const AdminLayout = () => {
       <div className='flex flex-1 flex-col min-w-0 overflow-hidden'>
         <AdminNavbar isOpen={isOpen} setIsOpen={setIsOpen} />
 
-        <main className='flex-1 overflow-y-auto p-4 lg:p-6'>
+        <main className='min-h-0 flex-1 overflow-y-auto p-4 lg:p-6'>
           <Outlet />
         </main>
       </div>

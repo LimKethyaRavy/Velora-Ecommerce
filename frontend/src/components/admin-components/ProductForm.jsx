@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Eye,
+  FileText,
+  Folder,
+  ImagePlus,
+  Image as ImageIcon,
+  Layers,
+  Plus,
+  Tag,
+  Trash2,
+  X,
+} from "lucide-react";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import { createProduct, updateProduct } from "../../service/productService";
@@ -7,7 +19,7 @@ import { createProduct, updateProduct } from "../../service/productService";
 let nextVariantKey = 0;
 
 /* ---------- Design tokens ----------
-   ink      #1f1b2d   text
+   ink      #3b2b4d   text
    muted    #6b6880   secondary text
    line     #e4e1ec   borders
    canvas   #f4f3f8   page background
@@ -15,11 +27,11 @@ let nextVariantKey = 0;
 ------------------------------------ */
 
 const fieldClass =
-  "mt-1.5 w-full rounded-md border border-[#e4e1ec] bg-white px-3 py-2.5 text-sm text-[#1f1b2d] " +
-  "placeholder:text-[#a9a6b8] outline-none transition " +
-  "focus:border-[#5b2d8e] focus:ring-2 focus:ring-[#5b2d8e]/15";
+  "mt-1.5 w-full rounded-xl border border-[#e4e1ec] bg-[#fafafc] px-3.5 py-2.5 text-sm text-[#3b2b4d] " +
+  "placeholder:text-[#a9a6b8] outline-none transition hover:border-[#cfc9df] " +
+  "focus:border-[#5b2d8e] focus:bg-white focus:ring-4 focus:ring-[#5b2d8e]/10";
 
-const labelClass = "block text-sm font-medium text-[#1f1b2d]";
+const labelClass = "block text-sm font-medium text-[#3b2b4d]";
 const suggestedTags = ["trending", "limited_edition"];
 
 const emptyVariant = () => ({
@@ -80,13 +92,26 @@ function FieldError({ message }) {
   return <p className="mt-1 text-xs text-red-600">{message}</p>;
 }
 
-function Section({ title, hint, action, children }) {
+function Section({ title, hint, action, icon: Icon, children }) {
   return (
-    <section className="px-6 py-6">
+    <section className="rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(31,27,45,0.04),0_8px_24px_-12px_rgba(31,27,45,0.1)] ring-1 ring-[#e4e1ec] sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <h3 className="text-base font-semibold text-[#1f1b2d]">{title}</h3>
-          {hint && <p className="mt-0.5 text-sm text-[#6b6880]">{hint}</p>}
+        <div className="flex items-start gap-3">
+          {Icon && (
+            <span className="mt-0.5 rounded-xl bg-[#5b2d8e]/10 p-2 text-[#5b2d8e]">
+              <Icon size={18} />
+            </span>
+          )}
+          <div>
+            <h3 className="text-base font-semibold tracking-tight text-[#3b2b4d]">
+              {title}
+            </h3>
+            {hint && (
+              <p className="mt-0.5 text-sm leading-relaxed text-[#6b6880]">
+                {hint}
+              </p>
+            )}
+          </div>
         </div>
         {action}
       </div>
@@ -358,7 +383,7 @@ export default function ProductForm({
         type="button"
         onClick={goBack}
         disabled={saving}
-        className="rounded-md border border-[#e4e1ec] bg-white px-4 py-2.5 text-sm font-medium text-[#1f1b2d] transition hover:bg-[#f4f3f8] disabled:opacity-50"
+        className="rounded-xl border border-[#e4e1ec] bg-white px-4 py-2.5 text-sm font-medium text-[#3b2b4d] shadow-sm transition hover:border-[#cfc9df] hover:bg-[#f4f3f8] disabled:opacity-50"
       >
         Cancel
       </button>
@@ -366,7 +391,7 @@ export default function ProductForm({
         type="submit"
         form="product-form"
         disabled={saving}
-        className="rounded-md bg-[#5b2d8e] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#4a2374] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b2d8e] focus-visible:ring-offset-2 disabled:opacity-50"
+        className="rounded-xl bg-[#5b2d8e] px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#5b2d8e]/25 transition hover:bg-[#4a2374] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b2d8e] focus-visible:ring-offset-2 disabled:opacity-50"
       >
         {submitLabel}
       </button>
@@ -374,22 +399,22 @@ export default function ProductForm({
   );
 
   return (
-    <div className="min-h-full w-full bg-[#f4f3f8] px-4 py-6 text-[#1f1b2d] sm:px-6 lg:px-8">
+    <div className="w-full bg-[#f4f3f8] px-4 py-6 text-[#3b2b4d] sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-[1400px]">
         <button
           type="button"
           onClick={goBack}
-          className="inline-flex items-center gap-1.5 text-sm text-[#6b6880] transition hover:text-[#5b2d8e]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-[#6b6880] shadow-sm ring-1 ring-[#e4e1ec] transition hover:text-[#5b2d8e] hover:ring-[#5b2d8e]/40"
         >
-          <ArrowLeft size={16} /> Products
+          <ArrowLeft size={15} /> Products
         </button>
 
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               {isEdit ? "Edit product" : "New product"}
             </h2>
-            <p className="mt-1.5 text-sm text-[#6b6880]">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#6b6880]">
               {isEdit
                 ? "Changes appear in your Velora collection as soon as you save."
                 : "Add the details, sizes and photos shoppers will see in your Velora collection."}
@@ -401,11 +426,12 @@ export default function ProductForm({
         <form
           id="product-form"
           onSubmit={handleSubmit}
-          className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]"
+          className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]"
         >
           {/* ---------- Main column ---------- */}
-          <div className="divide-y divide-[#e4e1ec] rounded-lg border border-[#e4e1ec] bg-white">
+          <div className="space-y-6">
             <Section
+              icon={FileText}
               title="Details"
               hint="What shoppers read on the product page."
             >
@@ -425,15 +451,15 @@ export default function ProductForm({
 
                 <label className={labelClass}>
                   Page address
-                  <div className="mt-1.5 flex items-stretch overflow-hidden rounded-md border border-[#e4e1ec] bg-white focus-within:border-[#5b2d8e] focus-within:ring-2 focus-within:ring-[#5b2d8e]/15">
-                    <span className="flex items-center bg-[#f4f3f8] px-3 text-sm text-[#6b6880]">
+                  <div className="mt-1.5 flex items-stretch overflow-hidden rounded-xl border border-[#e4e1ec] bg-[#fafafc] transition hover:border-[#cfc9df] focus-within:border-[#5b2d8e] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#5b2d8e]/10">
+                    <span className="flex items-center border-r border-[#e4e1ec] bg-[#f4f3f8] px-3 text-sm text-[#6b6880]">
                       /products/
                     </span>
                     <input
                       name="slug"
                       value={form.slug}
                       onChange={handleChange}
-                      className="w-full px-3 py-2.5 text-sm outline-none"
+                      className="w-full bg-transparent px-3 py-2.5 text-sm outline-none"
                       required
                     />
                   </div>
@@ -457,6 +483,7 @@ export default function ProductForm({
             </Section>
 
             <Section
+              icon={Layers}
               title="Variants"
               hint="One row for each size and color you sell."
               action={
@@ -471,7 +498,7 @@ export default function ProductForm({
                       ],
                     }))
                   }
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#e4e1ec] px-3 py-2 text-sm font-medium text-[#5b2d8e] transition hover:border-[#5b2d8e] hover:bg-[#5b2d8e]/5"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#e4e1ec] bg-white px-3.5 py-2 text-sm font-medium text-[#5b2d8e] shadow-sm transition hover:border-[#5b2d8e] hover:bg-[#5b2d8e]/5"
                 >
                   <Plus size={16} /> Add variant
                 </button>
@@ -479,7 +506,7 @@ export default function ProductForm({
             >
               {/* Column headings (desktop only) */}
               <div
-                className={`${VARIANT_GRID} hidden text-xs font-medium text-[#6b6880] md:grid`}
+                className={`${VARIANT_GRID} hidden px-3 text-xs font-medium text-[#6b6880] md:grid`}
                 aria-hidden="true"
               >
                 {VARIANT_FIELDS.map(({ key, label }) => (
@@ -488,14 +515,14 @@ export default function ProductForm({
                 <span />
               </div>
 
-              <div className="space-y-4 md:space-y-3">
+              <div className="space-y-3">
                 {form.product_variants.map((variant, index) => (
                   <div
                     key={index}
-                    className="rounded-md border border-[#e4e1ec] bg-[#fafafc] p-3 md:border-0 md:bg-transparent md:p-0"
+                    className="rounded-xl border border-[#e4e1ec] bg-[#fafafc] p-3 transition hover:border-[#cfc9df]"
                   >
                     <div className="mb-2 flex items-center justify-between md:hidden">
-                      <span className="text-sm font-medium">
+                      <span className="inline-flex items-center rounded-full bg-[#5b2d8e]/10 px-2.5 py-1 text-xs font-medium text-[#5b2d8e]">
                         Variant {index + 1}
                       </span>
                     </div>
@@ -519,7 +546,7 @@ export default function ProductForm({
                                 event.target.value,
                               )
                             }
-                            className={`${fieldClass} md:mt-0`}
+                            className={`${fieldClass} bg-white md:mt-0`}
                             required
                           />
                           <FieldError
@@ -541,7 +568,7 @@ export default function ProductForm({
                             ),
                           }))
                         }
-                        className="col-span-2 flex h-[42px] items-center justify-center gap-1.5 rounded-md text-sm text-[#6b6880] transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[#6b6880] md:col-span-1 md:mt-0 md:w-9"
+                        className="col-span-2 flex h-[42px] items-center justify-center gap-1.5 rounded-xl text-sm text-[#6b6880] transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[#6b6880] md:col-span-1 md:mt-0 md:w-9"
                         aria-label={`Remove variant ${index + 1}`}
                       >
                         <Trash2 size={16} />
@@ -555,9 +582,9 @@ export default function ProductForm({
           </div>
 
           {/* ---------- Side column ---------- */}
-          <aside className="divide-y divide-[#e4e1ec] rounded-lg border border-[#e4e1ec] bg-white xl:sticky xl:top-6">
-            <Section title="Visibility">
-              <label className="flex cursor-pointer items-center justify-between gap-4">
+          <aside className="space-y-6">
+            <Section icon={Eye} title="Visibility">
+              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[#e4e1ec] bg-[#fafafc] p-4 transition hover:border-[#cfc9df]">
                 <span>
                   <span className="block text-sm font-medium">
                     {form.is_active
@@ -584,7 +611,7 @@ export default function ProductForm({
               </label>
             </Section>
 
-            <Section title="Organization">
+            <Section icon={Folder} title="Organization">
               <label className={labelClass}>
                 Category
                 <select
@@ -663,7 +690,7 @@ export default function ProductForm({
               <label className={labelClass}>
                 Base price
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 mt-[3px] -translate-y-1/2 text-sm text-[#6b6880]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 mt-[3px] -translate-y-1/2 text-sm text-[#6b6880]">
                     $
                   </span>
                   <input
@@ -673,7 +700,7 @@ export default function ProductForm({
                     step="0.01"
                     value={form.base_price}
                     onChange={handleChange}
-                    className={`${fieldClass} pl-7`}
+                    className={`${fieldClass} pl-8`}
                     placeholder="0.00"
                     required
                   />
@@ -683,6 +710,7 @@ export default function ProductForm({
             </Section>
 
             <Section
+              icon={Tag}
               title="Tags"
               hint="Add labels such as trending or limited edition for storefront filters."
             >
@@ -699,7 +727,7 @@ export default function ProductForm({
                 <button
                   type="button"
                   onClick={() => addTag()}
-                  className="mt-1.5 shrink-0 rounded-md border border-[#e4e1ec] px-3 text-sm font-medium text-[#5b2d8e] transition hover:border-[#5b2d8e] hover:bg-[#5b2d8e]/5"
+                  className="mt-1.5 shrink-0 rounded-xl border border-[#e4e1ec] bg-white px-4 text-sm font-medium text-[#5b2d8e] shadow-sm transition hover:border-[#5b2d8e] hover:bg-[#5b2d8e]/5"
                 >
                   Add
                 </button>
@@ -717,18 +745,21 @@ export default function ProductForm({
                       key={tag}
                       type="button"
                       onClick={() => addTag(tag)}
-                      className="rounded-full border border-[#e4e1ec] px-3 py-1.5 text-xs font-medium text-[#6b6880] transition hover:border-[#5b2d8e] hover:text-[#5b2d8e]"
+                      className="rounded-full border border-dashed border-[#cfc9df] px-3 py-1.5 text-xs font-medium text-[#6b6880] transition hover:border-[#5b2d8e] hover:text-[#5b2d8e]"
                     >
                       + {tag}
                     </button>
                   ))}
               </div>
               {form.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2" aria-label="Selected tags">
+                <div
+                  className="flex flex-wrap gap-2"
+                  aria-label="Selected tags"
+                >
                   {form.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#5b2d8e]/10 px-3 py-1.5 text-xs font-medium text-[#5b2d8e]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#5b2d8e]/10 py-1.5 pl-3 pr-1.5 text-xs font-medium text-[#5b2d8e] ring-1 ring-inset ring-[#5b2d8e]/15"
                     >
                       {tag}
                       <button
@@ -750,16 +781,15 @@ export default function ProductForm({
                   ))}
                 </div>
               )}
-              <FieldError
-                message={errors.tags?.[0] ?? errors["tags.0"]?.[0]}
-              />
+              <FieldError message={errors.tags?.[0] ?? errors["tags.0"]?.[0]} />
             </Section>
 
             <Section
+              icon={ImageIcon}
               title="Photos"
               hint="Choose a color before uploading so each variant has its own photos. JPG, PNG or WEBP, up to 2MB each."
             >
-              <div className="space-y-3">
+              <div className="space-y-3 rounded-xl bg-[#fafafc] p-3 ring-1 ring-[#e4e1ec]">
                 <div>
                   <p className="mb-2 text-xs font-medium text-[#6b6880]">
                     Upload photos for
@@ -771,7 +801,7 @@ export default function ProductForm({
                       aria-pressed={!selectedImageGroup}
                       className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                         !selectedImageGroup
-                          ? "border-[#5b2d8e] bg-[#5b2d8e] text-white"
+                          ? "border-[#5b2d8e] bg-[#5b2d8e] text-white shadow-sm"
                           : "border-[#e4e1ec] bg-white text-[#6b6880] hover:border-[#5b2d8e]"
                       }`}
                     >
@@ -785,7 +815,7 @@ export default function ProductForm({
                         aria-pressed={selectedImageGroup?.key === group.key}
                         className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                           selectedImageGroup?.key === group.key
-                            ? "border-[#5b2d8e] bg-[#5b2d8e] text-white"
+                            ? "border-[#5b2d8e] bg-[#5b2d8e] text-white shadow-sm"
                             : "border-[#e4e1ec] bg-white text-[#6b6880] hover:border-[#5b2d8e]"
                         }`}
                       >
@@ -800,11 +830,11 @@ export default function ProductForm({
                     : "General photos are shown for every color."}
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {existingImages.map((image) => (
                   <div
                     key={image.id}
-                    className="relative aspect-[3/4] overflow-hidden rounded-md border border-[#e4e1ec] bg-[#f4f3f8]"
+                    className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-[#e4e1ec] bg-[#f4f3f8]"
                   >
                     <img
                       src={image.image_url}
@@ -815,7 +845,7 @@ export default function ProductForm({
                       (variant) =>
                         String(variant.id) === String(image.variant_id),
                     )?.color && (
-                      <span className="absolute right-9 top-1.5 rounded bg-[#5b2d8e]/90 px-2 py-0.5 text-[10px] font-medium text-white">
+                      <span className="absolute right-9 top-1.5 rounded-full bg-[#5b2d8e]/90 px-2 py-0.5 text-[10px] font-medium text-white">
                         {
                           form.product_variants.find(
                             (variant) =>
@@ -824,7 +854,7 @@ export default function ProductForm({
                         }
                       </span>
                     )}
-                    <span className="absolute bottom-1.5 left-1.5 rounded bg-[#1f1b2d]/80 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                    <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#5b2d8e]/90 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
                       {Number(primaryImageId) === Number(image.id)
                         ? "Cover"
                         : "Saved"}
@@ -832,7 +862,7 @@ export default function ProductForm({
                     <button
                       type="button"
                       onClick={() => setPrimaryImageId(image.id)}
-                      className="absolute left-1.5 top-1.5 rounded bg-white/95 px-2 py-1 text-[11px] font-medium text-[#1f1b2d] shadow hover:text-[#5b2d8e]"
+                      className="absolute left-1.5 top-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#3b2b4d] shadow transition hover:text-[#5b2d8e]"
                       aria-pressed={Number(primaryImageId) === Number(image.id)}
                     >
                       Make cover
@@ -841,10 +871,14 @@ export default function ProductForm({
                       type="button"
                       onClick={() => {
                         setExistingImages((current) =>
-                          current.filter((savedImage) => savedImage.id !== image.id),
+                          current.filter(
+                            (savedImage) => savedImage.id !== image.id,
+                          ),
                         );
                         setRemovedImageIds((current) =>
-                          current.includes(image.id) ? current : [...current, image.id],
+                          current.includes(image.id)
+                            ? current
+                            : [...current, image.id],
                         );
                         if (Number(primaryImageId) === Number(image.id)) {
                           const nextImage = existingImages.find(
@@ -853,7 +887,7 @@ export default function ProductForm({
                           setPrimaryImageId(nextImage?.id ?? null);
                         }
                       }}
-                      className="absolute right-1.5 top-1.5 rounded-full bg-white p-1 text-[#1f1b2d] shadow transition hover:bg-red-50 hover:text-red-600"
+                      className="absolute right-1.5 top-1.5 rounded-full bg-white p-1 text-[#3b2b4d] shadow transition hover:bg-red-50 hover:text-red-600"
                       aria-label="Remove saved photo"
                     >
                       <X size={13} />
@@ -864,7 +898,7 @@ export default function ProductForm({
                 {previews.map((preview, index) => (
                   <div
                     key={preview}
-                    className="relative aspect-[3/4] overflow-hidden rounded-md border border-[#e4e1ec] bg-[#f4f3f8]"
+                    className="relative aspect-[3/4] overflow-hidden rounded-xl border border-[#e4e1ec] bg-[#f4f3f8]"
                   >
                     <img
                       src={preview}
@@ -876,7 +910,7 @@ export default function ProductForm({
                         form.images[index]?.variantKey,
                       ),
                     ) && (
-                      <span className="absolute left-1.5 top-1.5 rounded bg-[#5b2d8e]/90 px-2 py-0.5 text-[10px] font-medium text-white">
+                      <span className="absolute left-1.5 top-1.5 rounded-full bg-[#5b2d8e]/90 px-2 py-0.5 text-[10px] font-medium text-white">
                         {
                           colorGroups.find((group) =>
                             group.variantKeys.includes(
@@ -886,11 +920,13 @@ export default function ProductForm({
                         }
                       </span>
                     )}
-                    {index === 0 && existingImages.length === 0 && !primaryImageId && (
-                      <span className="absolute bottom-1.5 left-1.5 rounded bg-[#1f1b2d]/80 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                        Cover
-                      </span>
-                    )}
+                    {index === 0 &&
+                      existingImages.length === 0 &&
+                      !primaryImageId && (
+                        <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#5b2d8e]/90 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
+                          Cover
+                        </span>
+                      )}
                     <button
                       type="button"
                       onClick={() =>
@@ -909,8 +945,10 @@ export default function ProductForm({
                   </div>
                 ))}
 
-                <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-[#c9c3da] text-center text-xs text-[#6b6880] transition focus-within:border-[#5b2d8e] hover:border-[#5b2d8e] hover:bg-[#5b2d8e]/5 hover:text-[#5b2d8e]">
-                  <ImagePlus size={22} />
+                <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#d6d0e4] bg-[#fafafc] text-center text-xs font-medium text-[#6b6880] transition focus-within:border-[#5b2d8e] hover:border-[#5b2d8e] hover:bg-[#5b2d8e]/5 hover:text-[#5b2d8e]">
+                  <span className="rounded-full bg-white p-2.5 shadow-sm ring-1 ring-[#e4e1ec]">
+                    <ImagePlus size={20} />
+                  </span>
                   <span className="px-1">
                     {previews.length === 0 ? "Add photos" : "Add more"}
                   </span>
@@ -933,7 +971,7 @@ export default function ProductForm({
           </aside>
         </form>
 
-        {/* Bottom actions: part of the page, not fixed over the sidebar */}
+        
         <div className="mt-6 flex justify-end">{actionButtons}</div>
       </div>
     </div>
