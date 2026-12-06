@@ -11,7 +11,8 @@ import {
   Package,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";// adjust path if needed
+import { useAuth } from "../../context/AuthContext"; // adjust path if needed
+import { getCategory } from "../../service/categoryService";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -60,6 +61,54 @@ const Navbar = () => {
       .join("");
   };
 
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const firstResponse = await getCategory({ page: 1, search: "" });
+        const firstPage = firstResponse?.data ?? firstResponse;
+        const firstRows = Array.isArray(firstPage?.data)
+          ? firstPage.data
+          : Array.isArray(firstPage)
+            ? firstPage
+            : [];
+        const lastPage = Number(firstPage?.last_page ?? 1);
+        const remainingResponses = await Promise.all(
+          Array.from({ length: Math.max(0, lastPage - 1) }, (_, index) =>
+            getCategory({ page: index + 2, search: "" }),
+          ),
+        );
+
+        setCategories([
+          ...firstRows,
+          ...remainingResponses.flatMap((response) => {
+            const page = response?.data ?? response;
+            return Array.isArray(page?.data) ? page.data : [];
+          }),
+        ]);
+      } catch (error) {
+        console.error("Category fetching error:", error);
+      } finally {
+        setCategoriesLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  const mainCategories = categories.filter(
+    (category) =>
+      category.parent_id === null || category.parent_id === undefined,
+  );
+
+  const getSubCategories = (parentId) => {
+    return categories.filter(
+      (category) => Number(category.parent_id) === Number(parentId),
+    );
+  };
+
   return (
     <header className="w-full bg-white sticky top-0 z-50 shadow-sm">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
@@ -74,22 +123,160 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-7 xl:gap-9">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                className="flex items-center gap-1 text-[13px] text-gray-800 hover:text-[#a58b73] transition-colors group"
-              >
-                {link.name}
+            <Link
+              to="/"
+              className="text-[13px] text-gray-800 hover:text-[#a58b73] transition-colors"
+            >
+              Home
+            </Link>
 
-                {link.dropdown && (
-                  <ChevronDown
-                    size={13}
-                    className="group-hover:rotate-180 transition-transform"
-                  />
-                )}
+            {/* SHOP DROPDOWN */}
+            <div className="relative group">
+              <Link
+                to="/shop"
+                className="flex items-center gap-1 text-[13px] text-gray-800 hover:text-[#a58b73] transition-colors"
+              >
+                Shop
+                <ChevronDown
+                  size={13}
+                  className="transition-transform duration-300 group-hover:rotate-180"
+                />
               </Link>
-            ))}
+
+              <div className="absolute top-full left-0 pt-4 w-64 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-50">
+                <div className="bg-white border border-gray-100 shadow-xl p-5">
+                  <p className="text-[10px] tracking-[0.2em] font-semibold text-gray-400 mb-4">
+                    DISCOVER
+                  </p>
+
+                  <div className="flex flex-col gap-4">
+                    <Link
+                      to="/shop"
+                      className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
+                    >
+                      All Products
+                    </Link>
+
+                    <Link
+                      to="/shop?sort=newest"
+                      className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
+                    >
+                      New Arrivals
+                    </Link>
+
+                    <Link
+                      to="/shop?filter=bestseller"
+                      className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
+                    >
+                      Best Sellers
+                    </Link>
+
+                    <Link
+                      to="/shop?filter=trending"
+                      className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
+                    >
+                      Trending Now
+                    </Link>
+
+                    <Link
+                      to="/shop?filter=sale"
+                      className="text-sm text-red-600 hover:text-red-700 transition-colors"
+                    >
+                      Sale
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* CATEGORIES MEGA MENU */}
+            <div className="relative group">
+              <Link
+                to="/categories"
+                className="flex items-center gap-1 text-[13px] text-gray-800 hover:text-[#a58b73] transition-colors"
+              >
+                Categories
+                <ChevronDown
+                  size={13}
+                  className="transition-transform duration-300 group-hover:rotate-180"
+                />
+              </Link>
+
+              <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-[680px] opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-50">
+                <div className="bg-white border border-gray-100 shadow-xl p-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <p className="text-[10px] tracking-[0.2em] text-gray-400 font-semibold mb-1">
+                        EXPLORE VELORA
+                      </p>
+
+                      <h3 className="font-serif text-xl text-[#1c1c1c]">
+                        Shop by Category
+                      </h3>
+                    </div>
+
+                    <Link
+                      to="/categories"
+                      className="flex items-center gap-2 text-xs text-gray-600 hover:text-[#a58b73] transition-colors"
+                    >
+                      View All
+                      <span>→</span>
+                    </Link>
+                  </div>
+
+                  {categoriesLoading ? (
+                    <p className="text-sm text-gray-400 py-5">
+                      Loading categories...
+                    </p>
+                  ) : mainCategories.length > 0 ? (
+                    <div className="grid grid-cols-3 gap-x-8 gap-y-7">
+                      {mainCategories.map((category) => (
+                        <div key={category.id}>
+                          {/* Main Category */}
+                          <Link
+                            to={`/shop?category=${encodeURIComponent(category.slug)}`}
+                            className="text-sm font-semibold text-[#1c1c1c] hover:text-[#a58b73] transition-colors"
+                          >
+                            {category.name}
+                          </Link>
+
+                          {/* Subcategories */}
+                          <div className="flex flex-col gap-2 mt-3">
+                            {getSubCategories(category.id).map((sub) => (
+                              <Link
+                                key={sub.id}
+                                to={`/shop?category=${encodeURIComponent(sub.slug)}`}
+                                className="text-xs text-gray-500 hover:text-[#a58b73] transition-colors"
+                              >
+                                {sub.name}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-400 py-5">
+                      No categories available.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <Link
+              to="/about"
+              className="text-[13px] text-gray-800 hover:text-[#a58b73] transition-colors"
+            >
+              About
+            </Link>
+
+            <Link
+              to="/contact"
+              className="text-[13px] text-gray-800 hover:text-[#a58b73] transition-colors"
+            >
+              Contact
+            </Link>
           </nav>
 
           {/* Right Actions */}
@@ -105,7 +292,6 @@ const Navbar = () => {
               />
             </div>
 
-            {/* Wishlist */}
             <Link
               to="/wishlist"
               aria-label="Wishlist"
@@ -114,7 +300,6 @@ const Navbar = () => {
               <Heart size={21} strokeWidth={1.5} />
             </Link>
 
-            {/* Cart */}
             <Link
               to="/cart"
               aria-label="Shopping cart"
@@ -127,7 +312,6 @@ const Navbar = () => {
               </span>
             </Link>
 
-            {/* Desktop Account / Profile */}
             {isAuthenticate && user ? (
               <div className="relative hidden lg:block" ref={dropdownRef}>
                 <button
@@ -161,7 +345,6 @@ const Navbar = () => {
                   />
                 </button>
 
-                {/* Dropdown Menu */}
                 {profileOpen && (
                   <div className="absolute right-0 mt-2.5 w-56 bg-white border border-gray-100 rounded-xl shadow-lg py-2 z-50">
                     <div className="px-4 py-2.5 border-b border-gray-100">
@@ -228,10 +411,8 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* Mobile Menu */}
         {menuOpen && (
           <div className="lg:hidden border-t border-gray-100 py-5">
-            {/* Mobile Search */}
             <div className="flex items-center bg-[#f5f3f1] rounded-full px-4 py-3 mb-5 md:hidden">
               <Search size={17} className="text-gray-500" />
 
@@ -242,7 +423,6 @@ const Navbar = () => {
               />
             </div>
 
-            {/* Mobile Navigation Links */}
             <nav className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 <Link
@@ -258,7 +438,6 @@ const Navbar = () => {
               ))}
             </nav>
 
-            {/* Mobile Account Section */}
             <div className="border-t border-gray-100 mt-4 pt-4 px-3">
               {isAuthenticate && user ? (
                 <div className="space-y-3">

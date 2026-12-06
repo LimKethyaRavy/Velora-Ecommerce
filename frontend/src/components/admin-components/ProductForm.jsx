@@ -830,7 +830,7 @@ export default function ProductForm({
                     : "General photos are shown for every color."}
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="grid max-h-64 grid-cols-2 gap-3 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-3">
                 {existingImages.map((image) => (
                   <div
                     key={image.id}
@@ -972,8 +972,13 @@ export default function ProductForm({
         </form>
 
         
-        <div className="mt-6 flex justify-end">{actionButtons}</div>
       </div>
     </div>
   );
 }
+
+
+
+
+
+
