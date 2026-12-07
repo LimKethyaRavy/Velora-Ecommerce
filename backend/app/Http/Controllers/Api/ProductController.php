@@ -21,14 +21,90 @@ class ProductController extends Controller
     {
         $query = Product::with(['category', 'supplier', 'product_variant', 'product_image', 'primaryImage']);
 
+        $request->validate([
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'category' => ['sometimes', 'string', 'max:100'],
+            'gender' => ['sometimes', 'array'],
+            'gender.*' => ['string', Rule::in(['women', 'men', 'unisex'])],
+            'min_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'max_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'size' => ['sometimes', 'nullable', 'string', 'max:30'],
+            'color' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'in_stock' => ['sometimes', 'boolean'],
+            'on_sale' => ['sometimes', 'boolean'],
+            'sort' => ['sometimes', Rule::in(['featured', 'newest', 'price-low', 'price-high'])],
+        ]);
+
         if ($request->filled('category_id')) {
 
             $query->where('category_id', $request->category_id);
         }
 
+        if ($request->filled('category')) {
+            $category = strtolower($request->input('category'));
+
+            if (in_array($category, ['women', 'men', 'unisex'], true)) {
+                $query->whereHas('category', function ($categoryQuery) use ($category) {
+                    $categoryQuery->where('gender', $category);
+                });
+            } else {
+                $query->whereHas('category', function ($categoryQuery) use ($category) {
+                    $categoryQuery
+                        ->where('slug', $category)
+                        ->orWhereHas('parent', function ($parentQuery) use ($category) {
+                            $parentQuery->where('slug', $category);
+                        });
+                });
+            }
+        }
+
+        $genders = array_values(array_intersect(
+            (array) $request->input('gender', []),
+            ['women', 'men', 'unisex']
+        ));
+
+        if ($genders) {
+            $query->whereHas('category', function ($categoryQuery) use ($genders) {
+                $categoryQuery->whereIn('gender', $genders);
+            });
+        }
+
         if ($request->filled('supplier_id')) {
 
             $query->where('supplier_id', $request->supplier_id);
+        }
+
+        if ($request->filled('min_price')) {
+            $query->where('base_price', '>=', $request->input('min_price'));
+        }
+
+        if ($request->filled('max_price')) {
+            $query->where('base_price', '<=', $request->input('max_price'));
+        }
+
+        $size = $request->input('size');
+        $color = $request->input('color');
+        $inStock = $request->boolean('in_stock');
+
+        if ($size || $color || $inStock) {
+            $query->whereHas('product_variant', function ($variantQuery) use ($size, $color, $inStock) {
+                if ($size) {
+                    $variantQuery->where('size', $size);
+                }
+
+                if ($color) {
+                    $variantQuery->where('color', $color);
+                }
+
+                if ($inStock) {
+                    $variantQuery->where('stock_quantity', '>', 0);
+                }
+            });
+        }
+
+        if ($request->boolean('on_sale')) {
+            $query->whereJsonContains('tags', 'sale');
         }
 
         if ($request->filled('search')) {
@@ -45,7 +121,22 @@ class ProductController extends Controller
             $query->where('created_at', '>=', now()->subDays(14));
         }
 
-        $prodcut = $query->paginate(10);
+        switch ($request->input('sort', 'featured')) {
+            case 'newest':
+                $query->orderByDesc('created_at')->orderByDesc('id');
+                break;
+            case 'price-low':
+                $query->orderBy('base_price')->orderBy('id');
+                break;
+            case 'price-high':
+                $query->orderByDesc('base_price')->orderByDesc('id');
+                break;
+            default:
+                $query->orderBy('id');
+                break;
+        }
+
+        $prodcut = $query->paginate((int) $request->input('per_page', 10));
 
         return response()->json([
             'success' => true,

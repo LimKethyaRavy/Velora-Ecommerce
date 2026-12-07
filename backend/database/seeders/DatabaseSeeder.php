@@ -14,13 +14,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        
+
 
         $this->call([
-        SupplierSeeder::class,
-    ]);
         
-    }
+            ProductSeeder::class,
+  
 
-    
+        ]);
+    }
 }

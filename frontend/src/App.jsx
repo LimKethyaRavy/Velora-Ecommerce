@@ -24,6 +24,7 @@ import HomePage from "./page/public_site/HomePage";
 import CategoryForm from "./page/admin/category/CategoryForm";
 import Register from "./page/public_site/Auth-PublicSite/Register";
 import Login from "./page/public_site/Auth-PublicSite/Login";
+import ShopPage from "./page/public_site/Shop-page/ShopPage";
 
 function ProductFormPage() {
   const navigate = useNavigate();
@@ -116,6 +117,8 @@ function App() {
           <Route path="home" element={<HomePage />} />
           <Route path="shop" element={<Navigate to="/shop/home" replace />} />
           <Route path="shop/home" element={<HomePage />} />
+
+          <Route path="shop/all" element={<ShopPage/>} />
         </Route>
 
         <Route path="/admin/login" element={<LoginScreen />} />

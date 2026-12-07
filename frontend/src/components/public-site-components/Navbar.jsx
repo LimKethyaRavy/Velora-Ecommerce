@@ -11,7 +11,7 @@ import {
   Package,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext"; // adjust path if needed
+import { useAuth } from "../../context/AuthContext";
 import { getCategory } from "../../service/categoryService";
 
 const Navbar = () => {
@@ -30,7 +30,6 @@ const Navbar = () => {
     { name: "Contact", path: "/contact" },
   ];
 
-  // Close profile dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -113,7 +112,6 @@ const Navbar = () => {
     <header className="w-full bg-white sticky top-0 z-50 shadow-sm">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="h-[70px] flex items-center justify-between gap-5">
-          {/* Logo */}
           <Link
             to="/"
             className="shrink-0 text-2xl sm:text-3xl font-serif tracking-[0.18em] text-[#1c1c1c]"
@@ -121,7 +119,6 @@ const Navbar = () => {
             VELORA
           </Link>
 
-          {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-7 xl:gap-9">
             <Link
               to="/"
@@ -130,7 +127,6 @@ const Navbar = () => {
               Home
             </Link>
 
-            {/* SHOP DROPDOWN */}
             <div className="relative group">
               <Link
                 to="/shop"
@@ -151,7 +147,7 @@ const Navbar = () => {
 
                   <div className="flex flex-col gap-4">
                     <Link
-                      to="/shop"
+                      to="/shop/all"
                       className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
                     >
                       All Products
@@ -189,7 +185,6 @@ const Navbar = () => {
               </div>
             </div>
 
-            {/* CATEGORIES MEGA MENU */}
             <div className="relative group">
               <Link
                 to="/categories"
@@ -240,7 +235,6 @@ const Navbar = () => {
                             {category.name}
                           </Link>
 
-                          {/* Subcategories */}
                           <div className="flex flex-col gap-2 mt-3">
                             {getSubCategories(category.id).map((sub) => (
                               <Link
@@ -279,9 +273,7 @@ const Navbar = () => {
             </Link>
           </nav>
 
-          {/* Right Actions */}
           <div className="flex items-center gap-3 sm:gap-5">
-            {/* Search */}
             <div className="hidden md:flex items-center bg-[#f5f3f1] rounded-full px-4 py-2 w-[190px] xl:w-[220px]">
               <Search size={16} className="text-gray-500 shrink-0" />
 
