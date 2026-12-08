@@ -20,9 +20,9 @@ import {
   ChevronRight,
   Pencil,
   Trash2,
-  LoaderCircle,
   RotateCw,
 } from "lucide-react";
+import { DotsRing } from "../../../components/dots-ring";
 
 const Category = () => {
   const navigate = useNavigate();
@@ -411,14 +411,11 @@ const Category = () => {
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center">
-                    <LoaderCircle
-                      size={24}
-                      className="mx-auto animate-spin text-emerald-700"
-                    />
-                    <p className="mt-3 text-xs text-slate-500">
-                      Loading categories...
-                    </p>
+                  <td colSpan={6} className="py-16">
+                    <div className="flex flex-col items-center gap-3 text-xs text-slate-500">
+                      <DotsRing className="size-9 text-emerald-700" />
+                      <span>Loading categories...</span>
+                    </div>
                   </td>
                 </tr>
               ) : filteredCategories.length === 0 ? (

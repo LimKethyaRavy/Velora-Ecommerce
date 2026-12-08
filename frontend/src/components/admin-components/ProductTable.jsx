@@ -1,5 +1,6 @@
 import React from "react";
 import { Pencil, Trash2, PackageOpen } from "lucide-react";
+import { DotsRing } from "../dots-ring";
 
 const COLOR_SWATCHES = {
   black: "#111827",
@@ -27,8 +28,9 @@ const money = (value) =>
 export default function ProductTable({ products, loading, onEdit, onDelete }) {
   if (loading)
     return (
-      <div className="p-12 text-center text-sm text-slate-500">
-        Loading products...
+      <div className="flex min-h-72 flex-col items-center justify-center gap-3 p-12 text-sm text-slate-500">
+        <DotsRing className="size-9 text-slate-900" />
+        <span>Loading products...</span>
       </div>
     );
   if (!products.length)

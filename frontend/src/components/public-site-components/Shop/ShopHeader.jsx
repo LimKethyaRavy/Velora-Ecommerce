@@ -1,7 +1,7 @@
 import React from 'react'
 import { ArrowRight } from 'lucide-react'
 
-const ShopHeader = () => {
+const ShopHeader = ({title, description}) => {
   return (
     <div>
 
@@ -17,7 +17,7 @@ const ShopHeader = () => {
 
             <span className='text-xs tracking-[0.3em] uppercase text-white/80'>
 
-            Shop All Collection
+            {title}
 
             </span>
 
@@ -30,9 +30,7 @@ const ShopHeader = () => {
           </h1>
 
           <p className="mt-4 text-sm md:text-base text-white/80 max-w-md leading-relaxed">
-            Explore our complete collection of
-            carefully curated fashion pieces designed
-            to elevate your everyday style.
+            {description}
           </p>
 
           <button className="mt-7 bg-white text-black px-7 py-3 text-xs tracking-widest uppercase flex items-center gap-3 hover:bg-[#D6C4B0] transition-colors duration-300">

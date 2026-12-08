@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 
 import { useNavigate, useParams } from "react-router-dom";
 
-import { ArrowLeft, LoaderCircle, AlertCircle } from "lucide-react";
+import { ArrowLeft, AlertCircle } from "lucide-react";
 
 import ProductForm from "../../../components/admin-components/ProductForm";
+import { DotsRing } from "../../../components/dots-ring";
 import { showProduct } from "../../../service/productService";
 
 const EditProduct = () => {
@@ -62,18 +63,9 @@ const EditProduct = () => {
 
   if (loading) {
     return (
-      <div>
-        <div classname="flex min-h-[70px] flex-col items-center justify-center gap-4 bg-gray-50 p-4 sm:p-6 lg:p-8">
-
-            <LoaderCircle size={40} className="animate-spin text-gray-500" />
-
-            <p className="text-sm font-medium text-gray-500">
-
-                Loading product information...
-
-
-            </p>
-        </div>
+      <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 text-sm font-medium text-gray-500">
+        <DotsRing className="size-10 text-gray-600" />
+        <span>Loading product information...</span>
       </div>
     );
   }

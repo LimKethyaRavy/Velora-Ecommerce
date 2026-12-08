@@ -154,28 +154,28 @@ const Navbar = () => {
                     </Link>
 
                     <Link
-                      to="/shop?sort=newest"
+                      to="/shop/new-arrivals"
                       className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
                     >
                       New Arrivals
                     </Link>
 
                     <Link
-                      to="/shop?filter=bestseller"
+                      to="/shop/best-sellers"
                       className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
                     >
                       Best Sellers
                     </Link>
 
                     <Link
-                      to="/shop?filter=trending"
+                      to="/shop/trending"
                       className="text-sm text-gray-700 hover:text-[#a58b73] transition-colors"
                     >
                       Trending Now
                     </Link>
 
                     <Link
-                      to="/shop?filter=sale"
+                      to="/shop/sale"
                       className="text-sm text-red-600 hover:text-red-700 transition-colors"
                     >
                       Sale
@@ -227,7 +227,7 @@ const Navbar = () => {
                     <div className="grid grid-cols-3 gap-x-8 gap-y-7">
                       {mainCategories.map((category) => (
                         <div key={category.id}>
-                          {/* Main Category */}
+                        
                           <Link
                             to={`/shop?category=${encodeURIComponent(category.slug)}`}
                             className="text-sm font-semibold text-[#1c1c1c] hover:text-[#a58b73] transition-colors"

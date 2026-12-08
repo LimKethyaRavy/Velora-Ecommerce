@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { ArrowLeft, FolderTree, LoaderCircle } from "lucide-react";
+import { DotsRing } from "../../../components/dots-ring";
 
 import {
   createCategory,
@@ -195,9 +196,9 @@ const CategoryForm = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center gap-3 text-sm text-slate-500">
-        <LoaderCircle size={20} className="animate-spin" />
-        Loading category form...
+      <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 text-sm text-slate-500">
+        <DotsRing className="size-9 text-slate-700" />
+        <span>Loading category form...</span>
       </div>
     );
   }

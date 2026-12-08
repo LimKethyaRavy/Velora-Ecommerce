@@ -6,6 +6,7 @@ import CategoryNavigation from "../../../components/public-site-components/Shop/
 import ProductGrid from "../../../components/public-site-components/Shop/ProductGrid";
 import Pagination from "../../../components/public-site-components/Shop/Pagination";
 import { getProduct } from "../../../service/productService";
+import { useParams } from "react-router-dom";
 
 const initialFilters = {
   category: "",
@@ -31,6 +32,32 @@ const ShopPage = () => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { collection } = useParams();
+
+  const collectionConfig = {
+    "new-arrivals": {
+      title: "New Arrivals",
+      description: "Discover the latest additions to our collection",
+      sort: "new",
+    },
+    "best-sellers": {
+      title: "Best Sellers",
+      description: "Explore our most loved pieces.",
+      sort: "best_selling",
+    },
+
+    trending: {
+      title: "Trending Now",
+      description: "Discover what's popular right now.",
+      sort: "trending",
+    },
+
+    sale: {
+      title: "Sale",
+      description: "Find your favorite styles at special prices.",
+      sort: "sale",
+    },
+  };
 
   useEffect(() => {
     let active = true;
@@ -40,6 +67,10 @@ const ShopPage = () => {
       setError("");
 
       const params = { page: currentPage, per_page: 12 };
+
+      if(collection) {
+        params.collection = collection;
+      }
 
       if (filters.category) params.category = filters.category;
       if (filters.genders.length) params.gender = filters.genders;
@@ -91,7 +122,7 @@ const ShopPage = () => {
       active = false;
       clearTimeout(timeoutId);
     };
-  }, [currentPage, filters]);
+  }, [currentPage, filters, collection]);
 
   const updateFilter = (name, value) => {
     setLoading(true);
@@ -113,9 +144,19 @@ const ShopPage = () => {
     setCurrentPage(page);
   };
 
+  
+
+  const currentCollection = collectionConfig[collection] || {
+    title: "All Products",
+      description: "Explore our complete collection",
+      sort: "Feature"
+  }
+
   return (
     <div className="min-h-screen bg-white">
-      <ShopHeader />
+      <ShopHeader title={currentCollection.title}
+      description={currentCollection.description}
+      />
 
       <div className="mx-auto max-w-[1400px] px-5 py-10 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[250px_1fr]">

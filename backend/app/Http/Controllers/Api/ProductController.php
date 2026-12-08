@@ -34,6 +34,15 @@ class ProductController extends Controller
             'in_stock' => ['sometimes', 'boolean'],
             'on_sale' => ['sometimes', 'boolean'],
             'sort' => ['sometimes', Rule::in(['featured', 'newest', 'price-low', 'price-high'])],
+            'collection' => [
+                'sometimes',
+                Rule::in([
+                    'new-arrivals',
+                    'best-sellers',
+                    'trending',
+                    'sale'
+                ])
+            ]
         ]);
 
         if ($request->filled('category_id')) {
@@ -107,6 +116,16 @@ class ProductController extends Controller
             $query->whereJsonContains('tags', 'sale');
         }
 
+
+        if ($request->boolean('best_seller')) {
+            $query->whereJsonContains('tags', 'best_seller');
+        }
+
+        
+        if ($request->boolean('trending')) {
+            $query->whereJsonContains('tags', 'trending');
+        }
+
         if ($request->filled('search')) {
 
             $query->where('name', 'like', '%' . $request->search . '%');
@@ -116,7 +135,7 @@ class ProductController extends Controller
             $query->whereJsonContains('tags', $request->input('tag'));
         }
 
-        if($request->boolean('new_arrival')){
+        if ($request->boolean('new_arrival')) {
 
             $query->where('created_at', '>=', now()->subDays(14));
         }
@@ -133,6 +152,23 @@ class ProductController extends Controller
                 break;
             default:
                 $query->orderBy('id');
+                break;
+        }
+
+        $collection = $request->input('collection');
+
+        switch ($collection) {
+            case 'new-arrivals':
+                $query->where('created_at', '>=', now()->subDay(14));
+                break;
+            case 'sale':
+                $query->whereJsonContains('tags', 'sale');
+                break;
+            case 'best-sellers':
+                $query->whereJsonContains('tags', 'best_seller');
+                break;
+            case 'trending':
+                $query->whereJsonContains('tags', 'trending');
                 break;
         }
 
@@ -169,7 +205,7 @@ class ProductController extends Controller
             'product_variants.*.color' => 'required|string|max:50',
             'product_variants.*.price' => 'required|numeric|min:0',
             'product_variants.*.stock_quantity' => 'required|integer|min:0',
-            
+
             'tags' => 'nullable|array',
             'tags.*' => 'string|max:50',
             'images' => 'nullable|array',
@@ -560,22 +596,21 @@ class ProductController extends Controller
 
         try {
 
-        DB::transaction(function () use ($prodcut, $cloundinary) {
+            DB::transaction(function () use ($prodcut, $cloundinary) {
 
-            foreach ($prodcut->product_image as $image) {
-                try {
-                    $cloundinary->uploadApi()->destroy($image->cloudinary_id);
-                } catch (\Throwable $cleanupError) {
-                    report($cleanupError);
+                foreach ($prodcut->product_image as $image) {
+                    try {
+                        $cloundinary->uploadApi()->destroy($image->cloudinary_id);
+                    } catch (\Throwable $cleanupError) {
+                        report($cleanupError);
+                    }
                 }
-            }
 
-            $prodcut->product_image()->delete();
-            $prodcut->product_variant()->delete();
-            $prodcut->delete();
-        });
-
-        }catch (\Throwable $e) {
+                $prodcut->product_image()->delete();
+                $prodcut->product_variant()->delete();
+                $prodcut->delete();
+            });
+        } catch (\Throwable $e) {
 
             report($e);
 

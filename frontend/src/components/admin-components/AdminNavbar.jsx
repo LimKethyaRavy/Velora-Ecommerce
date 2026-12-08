@@ -21,7 +21,7 @@ const AdminNavbar = ({ isOpen, setIsOpen }) => {
     .toLocaleUpperCase();
 
   return (
-    <header className="w-full border-b border-gray-200 bg-white px-4 py-3 font-sans lg:px-8">
+    <header className="sticky top-0 z-30 w-full border-b border-gray-200 bg-white px-4 py-3 font-sans lg:px-8">
       <div className="flex items-center justify-between gap-4">
         <div className="hidden min-w-0 flex-1 items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-gray-200 lg:flex">
           <Search className="mr-2 h-4 w-4 shrink-0 text-gray-400" />

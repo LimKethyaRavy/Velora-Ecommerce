@@ -135,7 +135,7 @@ const AdminSideBar = ({ isOpen, setIsOpen }) => {
           border-r border-gray-200 bg-white
           transition-transform duration-300 ease-in-out
 
-          lg:static lg:z-auto lg:h-screen
+          lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-dvh
           lg:shrink-0 lg:translate-x-0
 
           ${

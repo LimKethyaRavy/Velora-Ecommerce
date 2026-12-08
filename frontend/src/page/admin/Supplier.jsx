@@ -22,10 +22,10 @@ import {
   Mail,
   Phone,
   MapPin,
-  Loader2,
   Building2,
   User,
 } from "lucide-react";
+import { DotsRing } from "../../components/dots-ring";
 
 const Supplier = () => {
   const alert = useAlert();
@@ -403,9 +403,9 @@ const Supplier = () => {
           </div>
 
           {loading ? (
-            <div className="flex min-h-72 items-center justify-center gap-2 border-t border-slate-100 text-sm text-slate-500">
-              <Loader2 className="animate-spin text-violet-600" size={19} />{" "}
-              Loading suppliers...
+            <div className="flex min-h-72 flex-col items-center justify-center gap-3 border-t border-slate-100 text-sm text-slate-500">
+              <DotsRing className="size-9 text-violet-600" />
+              <span>Loading suppliers...</span>
             </div>
           ) : suppliers.length === 0 ? (
             <div className="flex min-h-72 flex-col items-center justify-center gap-3 border-t border-slate-100 px-4 text-center">

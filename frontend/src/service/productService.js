@@ -20,9 +20,9 @@ export const createProduct = async(product) => {
     return response.data;
 }
 
-export const showProduct = async(id, product) => {
+export const showProduct = async(id) => {
 
-    const response = await axios.get(`${API_URL}/${id}`, product)
+    const response = await axios.get(`${API_URL}/${id}`)
 
     return response.data
 }

@@ -10,6 +10,7 @@ import {
   useParams,
 } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { DotsRing } from "./components/dots-ring";
 import Dashboard from "./page/admin/Dashboard";
 import ProductFeature from "./page/admin/products/ProductFeature";
 import Supplier from "./page/admin/Supplier";
@@ -25,7 +26,7 @@ import CategoryForm from "./page/admin/category/CategoryForm";
 import Register from "./page/public_site/Auth-PublicSite/Register";
 import Login from "./page/public_site/Auth-PublicSite/Login";
 import ShopPage from "./page/public_site/Shop-page/ShopPage";
-
+import ProductDetail from "./page/public_site/productDetailPage/ProductDetail";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -86,8 +87,9 @@ function ProductFormPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[200px] items-center justify-center text-sm text-slate-500">
-        Loading product form...
+      <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-sm text-slate-500">
+        <DotsRing className="size-9 text-slate-700" />
+        <span>Loading product form...</span>
       </div>
     );
   }
@@ -119,6 +121,9 @@ function App() {
           <Route path="shop/home" element={<HomePage />} />
 
           <Route path="shop/all" element={<ShopPage/>} />
+          <Route path="shop/:collection" element={<ShopPage/>} />
+
+          <Route path="products/:id" element={<ProductDetail/>} />
         </Route>
 
         <Route path="/admin/login" element={<LoginScreen />} />
