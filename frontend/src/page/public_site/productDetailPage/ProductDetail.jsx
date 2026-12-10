@@ -1,9 +1,10 @@
-import { showProduct } from "@/service/productService";
+import { getProduct, showProduct } from "@/service/productService";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Check, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import ProductInfo from "@/components/public-site-components/product-detail/ProductInfo";
 import ProductGallery from "@/components/public-site-components/product-detail/ProductGallery";
+import RelatedProduct from "@/components/public-site-components/product-detail/RelatedProduct";
 const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,6 +15,7 @@ const ProductDetail = () => {
   const [added, setAdded] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
   const { id } = useParams();
+  const [relatedProduct, setRelatedProduct] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,6 +35,16 @@ const ProductDetail = () => {
 
         const productData = response?.data ?? response;
         setProduct(productData);
+
+        const relatedResponse = await getProduct({
+          category_id: productData.category_id,
+          per_page: 4,
+        });
+
+        const paginator = relatedResponse?.data;
+        setRelatedProduct(
+          Array.isArray(paginator?.data) ? paginator.data : [],
+        );
 
         const firstAvailable = productData?.product_variant?.find(
           (variant) => variant.stock_quantity > 0,
@@ -161,7 +173,7 @@ if (!product) {
 }
 
 return (
-  <div className="mt-4 sm:mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+  <div className="mx-auto mt-4 grid max-w-[1280px] grid-cols-1 items-start gap-8 px-4 sm:mt-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)] lg:gap-12 lg:px-6">
 
   <ProductGallery
     images={images}
@@ -181,6 +193,11 @@ return (
     wishlisted={wishlisted}
     onToggleWishlist={() => setWishlisted(!wishlisted)}
   />
+
+  <RelatedProduct
+  currentProduct={product}
+  products={relatedProduct}
+/>
 
 </div>
 );
