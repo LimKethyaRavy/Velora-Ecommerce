@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Heart, ShoppingBag, Check } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = false }) => {
   const [added, setAdded] = useState(false);
@@ -19,7 +20,7 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = fa
 
   const price = Number(product.base_price || 0);
 
-  // Optional sale price
+
   const salePrice = Number(product.sale_price || 0);
   const hasSale = salePrice > 0 && salePrice < price;
 
@@ -32,16 +33,22 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = fa
 
   return (
     <article className="group w-full">
-      {/* Product Image */}
+    
       <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F4F1]">
 
         {image ? (
-          <img
-            src={image}
-            alt={product.name}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
+          <Link
+            to={`/products/${product.id}`}
+            aria-label={`View ${product.name}`}
+            className="block h-full w-full"
+          >
+            <img
+              src={image}
+              alt={product.name}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          </Link>
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-gray-400">
             No image available
@@ -100,9 +107,11 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = fa
 
      
       <div className="pt-4">
-        <h3 className="line-clamp-2 text-sm font-medium leading-relaxed text-gray-800 transition-colors group-hover:text-black">
-          {product.name}
-        </h3>
+        <Link to={`/products/${product.id}`}>
+          <h3 className="line-clamp-2 text-sm font-medium leading-relaxed text-gray-800 transition-colors group-hover:text-black">
+            {product.name}
+          </h3>
+        </Link>
 
         <div className="mt-2 flex items-center gap-2">
           {hasSale ? (

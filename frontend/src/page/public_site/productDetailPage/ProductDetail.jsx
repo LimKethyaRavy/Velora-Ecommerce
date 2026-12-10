@@ -1,11 +1,18 @@
-import { showProduct } from '@/service/productService';
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-
+import { showProduct } from "@/service/productService";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Check, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
+import ProductInfo from "@/components/public-site-components/product-detail/ProductInfo";
+import ProductGallery from "@/components/public-site-components/product-detail/ProductGallery";
 const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedVariantId, setSelectedVariantId] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const [wishlisted, setWishlisted] = useState(false);
   const { id } = useParams();
 
   useEffect(() => {
@@ -21,15 +28,23 @@ const ProductDetail = () => {
         if (cancelled) return;
 
         if (response?.success === false) {
-          throw new Error(response.message || 'Could not load product');
+          throw new Error(response.message || "Could not load product");
         }
 
         const productData = response?.data ?? response;
         setProduct(productData);
+
+        const firstAvailable = productData?.product_variant?.find(
+          (variant) => variant.stock_quantity > 0,
+        );
+
+        setSelectedVariantId(firstAvailable?.id ?? null);
+        setSelectedImage(0);
+        setQuantity(1);
       } catch (err) {
         if (cancelled) return;
-        console.error('Product fetching error:', err);
-        setError(err.message || 'Something went wrong');
+        console.error("Product fetching error:", err);
+        setError(err.message || "Something went wrong");
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -41,7 +56,7 @@ const ProductDetail = () => {
       fetchProduct();
     } else {
       setLoading(false);
-      setError('Invalid product ID');
+      setError("Invalid product ID");
     }
 
     return () => {
@@ -49,25 +64,126 @@ const ProductDetail = () => {
     };
   }, [id]);
 
-  if (loading) {
-    return <div>Loading product...</div>;
+
+  const variants = useMemo(() => {
+    return product?.product_variant ?? [];
+  }, [product]);
+
+  const colors = useMemo(() => {
+    return [
+      ...new Set(
+        variants
+          .filter((variant) => variant.stock_quantity > 0)
+          .map((variant) => variant.color)
+      )
+    ];
+  }, [variants]);
+
+  const selectedVariant = useMemo(() => {
+    return (
+      variants.find(
+        (variant) => variant.id === selectedVariantId
+      ) ?? null
+    );
+  }, [variants, selectedVariantId]);
+
+
+  const sizes = useMemo(() => {
+    if (!selectedVariant) return [];
+
+    return variants
+      .filter(
+        (variant) =>
+          variant.color === selectedVariant.color &&
+          variant.stock_quantity > 0
+      )
+      .map((variant) => variant.size);
+  }, [variants, selectedVariant]);
+
+
+  const images = useMemo(() => {
+    const allImages = product?.product_image ?? [];
+
+    const generalImages = allImages.filter(
+      (image) => image.variant_id === null
+    );
+
+    const selectedColorVariantIds = selectedVariant
+      ? variants
+          .filter((variant) => variant.color === selectedVariant.color)
+          .map((variant) => variant.id)
+      : [];
+
+    const variantImages = allImages.filter((image) =>
+      selectedColorVariantIds.includes(image.variant_id)
+    );
+
+    return variantImages.length > 0
+      ? [...variantImages, ...generalImages]
+      : generalImages;
+  }, [product, variants, selectedVariant]);
+
+  const handleVariantChange = (variantId) => {
+    const nextVariant = variants.find((variant) => variant.id === variantId);
+    const colorChanged =
+      selectedVariant?.color !== nextVariant?.color;
+
+    setSelectedVariantId(variantId);
+    setQuantity(1);
+
+    if (colorChanged) {
+      setSelectedImage(0);
+    }
   }
 
-  if (error) {
-    return <div>{error}</div>;
+  const handleAddToCart = () => {
+  if (!selectedVariant || quantity > selectedVariant.stock_quantity) {
+    return;
   }
 
-  if (!product) {
-    return <div>Product not found</div>;
-  }
+  console.log({
+    product_id: product.id,
+    variant_id: selectedVariant.id,
+    quantity,
+  });
+};
 
-  return (
-    <div className="product-detail">
-      <h1>{product.name}</h1>
-      <p>{product.description}</p>
-      <p>{product.base_price}</p>
-    </div>
-  );
+if (loading) {
+  return <div>Loading product...</div>;
+}
+
+if (error) {
+  return <div>{error}</div>;
+}
+
+if (!product) {
+  return <div>Product not found</div>;
+}
+
+return (
+  <div className="mt-4 sm:mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+
+  <ProductGallery
+    images={images}
+    selectedImage={selectedImage}
+    setSelectedImage={setSelectedImage}
+    productName={product.name}
+  />
+
+  <ProductInfo
+    product={product}
+    variants={variants}
+    selectedVariant={selectedVariant}
+    onVariantChange={handleVariantChange}
+    quantity={quantity}
+    onQuantityChange={setQuantity}
+    onAddToCart={handleAddToCart}
+    wishlisted={wishlisted}
+    onToggleWishlist={() => setWishlisted(!wishlisted)}
+  />
+
+</div>
+);
 };
 
 export default ProductDetail;

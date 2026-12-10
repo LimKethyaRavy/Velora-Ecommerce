@@ -137,8 +137,8 @@ export default function ProductFeature() {
     if (product.is_active) {
       await Swal.fire({
         icon: "info",
-        title: "Deactivate this product first",
-        text: "Your Laravel API prevents deleting active products.",
+        title: "Product Cannot be delete",
+        text: "Cannot delete an active products",
       });
       return;
     }
