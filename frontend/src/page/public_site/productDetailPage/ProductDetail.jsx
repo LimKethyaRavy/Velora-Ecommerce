@@ -1,10 +1,11 @@
 import { getProduct, showProduct } from "@/service/productService";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Check, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import ProductInfo from "@/components/public-site-components/product-detail/ProductInfo";
 import ProductGallery from "@/components/public-site-components/product-detail/ProductGallery";
 import RelatedProduct from "@/components/public-site-components/product-detail/RelatedProduct";
+import CartContext from "@/feature/context/CartContext";
 const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,6 +15,7 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
+  const { addtoCart } = useContext(CartContext);
   const { id } = useParams();
   const [relatedProduct, setRelatedProduct] = useState([]);
 
@@ -153,11 +155,16 @@ const ProductDetail = () => {
     return;
   }
 
-  console.log({
-    product_id: product.id,
+  addtoCart({
+    ...product,
     variant_id: selectedVariant.id,
-    quantity,
-  });
+    name: product.name,
+    image: images[0]?.public_url ?? images[0]?.image_url ?? "",
+    color: selectedVariant.color,
+    size: selectedVariant.size,
+    price: Number(selectedVariant.price ?? product.base_price),
+    stock_quantity: selectedVariant.stock_quantity,
+  }, quantity);
 };
 
 if (loading) {

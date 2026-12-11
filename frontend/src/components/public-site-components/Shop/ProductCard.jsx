@@ -1,10 +1,12 @@
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Heart, ShoppingBag, Check } from "lucide-react";
 import { Link } from "react-router-dom";
+import CartContext from "../../../feature/context/CartContext";
 
 const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = false }) => {
   const [added, setAdded] = useState(false);
+  const { addtoCart } = useContext(CartContext);
 
   const primaryImage =
     product.primary_image ??
@@ -25,10 +27,14 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = fa
   const hasSale = salePrice > 0 && salePrice < price;
 
   const handleAddToCart = () => {
-    onAddToCart?.(product);
-    setAdded(true);
+    const addedSuccessfully = onAddToCart
+      ? onAddToCart(product)
+      : addtoCart(product);
 
-    setTimeout(() => setAdded(false), 1500);
+    if (addedSuccessfully) {
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1500);
+    }
   };
 
   return (

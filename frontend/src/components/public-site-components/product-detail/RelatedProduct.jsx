@@ -13,7 +13,7 @@ const RelatedProduct = ({ currentProduct, products }) => {
     .slice(0, 4);
 
   if (relatedProduct.length === 0) return null;
-
+    
   return (
     <div className="lg:col-span-2 mt-4 border-t border-gray-200 pt-10 sm:mt-8">
       <section>

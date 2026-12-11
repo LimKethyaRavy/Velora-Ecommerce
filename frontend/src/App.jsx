@@ -27,6 +27,7 @@ import Register from "./page/public_site/Auth-PublicSite/Register";
 import Login from "./page/public_site/Auth-PublicSite/Login";
 import ShopPage from "./page/public_site/Shop-page/ShopPage";
 import ProductDetail from "./page/public_site/productDetailPage/ProductDetail";
+import CartPage from "./page/public_site/cart/CartPage";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -124,6 +125,8 @@ function App() {
           <Route path="shop/:collection" element={<ShopPage/>} />
 
           <Route path="products/:id" element={<ProductDetail/>} />
+
+          <Route path="cart" element={<CartPage />} />
         </Route>
 
         <Route path="/admin/login" element={<LoginScreen />} />

@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getProduct } from "../../service/productService";
 import ProductCardSkeleton from "../skeletons/ProductCardSkeleton";
+import CartContext from "../../feature/context/CartContext";
 const formatPrice = (value) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -111,7 +113,9 @@ const ProductCard = ({ product, isWishlisted, onToggleWishlist, onAddToCart }) =
   const hoverImageUrl = secondaryImage?.public_url ?? secondaryImage?.image_url;
 
   const handleAddToCart = () => {
-    onAddToCart?.(product);
+    const addedSuccessfully = onAddToCart?.(product);
+    if (addedSuccessfully === false) return;
+
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   };
@@ -121,7 +125,11 @@ const ProductCard = ({ product, isWishlisted, onToggleWishlist, onAddToCart }) =
       {/* Image area */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-gray-100">
         {imageUrl ? (
-          <>
+          <Link
+            to={`/products/${product.id}`}
+            aria-label={`View ${product.name}`}
+            className="absolute inset-0"
+          >
             <img
               src={imageUrl}
               alt={product.name}
@@ -139,7 +147,7 @@ const ProductCard = ({ product, isWishlisted, onToggleWishlist, onAddToCart }) =
                 className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
               />
             )}
-          </>
+          </Link>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-sm text-gray-500">
             No image available
@@ -182,9 +190,12 @@ const ProductCard = ({ product, isWishlisted, onToggleWishlist, onAddToCart }) =
 
       {/* Info */}
       <div className="flex flex-1 flex-col p-3 sm:px-4 sm:pb-4 sm:pt-3.5">
-        <h3 className="line-clamp-1 text-sm font-semibold text-gray-900 sm:text-base">
+        <Link
+          to={`/products/${product.id}`}
+          className="line-clamp-1 text-sm font-semibold text-gray-900 transition-colors hover:text-amber-700 sm:text-base"
+        >
           {product.name}
-        </h3>
+        </Link>
 
         {product.description && (
           <p className="mt-1 line-clamp-1 text-xs text-gray-600 sm:text-sm">
@@ -222,6 +233,7 @@ const ProductTrending = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [wishlist, setWishlist] = useState(() => new Set());
+  const { addtoCart } = useContext(CartContext);
 
   useEffect(() => {
     let active = true;
@@ -272,8 +284,8 @@ const ProductTrending = () => {
   }, []);
 
   const handleAddToCart = useCallback((product) => {
-    console.log("Add to cart:", product.id);
-  }, []);
+    return addtoCart(product);
+  }, [addtoCart]);
 
   return (
     <section className="container mx-auto px-4 py-8 sm:py-10">

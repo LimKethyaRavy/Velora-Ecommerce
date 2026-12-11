@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useContext } from "react";
 import {
   Search,
   Heart,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import CartContext from "../../feature/context/CartContext";
 import { getCategory } from "../../service/categoryService";
 
 const Navbar = () => {
@@ -19,6 +20,7 @@ const Navbar = () => {
   const [profileOpen, setProfileOpen] = useState(false);
 
   const { user, isAuthenticate, logoutPublic } = useAuth();
+  const { cartCount } = useContext(CartContext);
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
 
@@ -299,9 +301,11 @@ const Navbar = () => {
             >
               <ShoppingCart size={21} strokeWidth={1.5} />
 
-              <span className="absolute -top-2 -right-2 w-[17px] h-[17px] rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center">
-                2
-              </span>
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             {isAuthenticate && user ? (
