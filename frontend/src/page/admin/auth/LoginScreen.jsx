@@ -1,15 +1,8 @@
-
 import { useState } from "react";
-import {
-  Mail,
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  ArrowRight,
-} from "lucide-react";
+import { Mail, LockKeyhole, Eye, EyeOff, ArrowRight } from "lucide-react";
 
 import AuthScreenLayout from "../../../layouts/AuthScreenLayout";
-import { useAuth } from "../../../context/AuthContext";
+import { useAuth } from "../../../feature/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useAlert } from "../../../UI/AlertModel";
 const LoginScreen = () => {
@@ -19,51 +12,42 @@ const LoginScreen = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-  const {login} = useAuth();
+  const { login } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const alert = useAlert();
 
-
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setMessage('');
+    setMessage("");
     setLoading(true);
 
     try {
       await login({
         email,
-        password
+        password,
       });
 
       alert.success({
-      title: "Welcome back",
-      message: "You’re signed in to Velora Atelier Admin.",
-      duration: 1500,
-    });
+        title: "Welcome back",
+        message: "You’re signed in to Velora Atelier Admin.",
+        duration: 1500,
+      });
 
-      navigate('/admin/dashboard', {replace: true});
-    }catch(error){
-
+      navigate("/admin/dashboard", { replace: true });
+    } catch (error) {
       setMessage(
-        error.response?.data?.message ||
-        'Login failed Please Try agiagn'
-      )
-
-
-    }finally {
-
+        error.response?.data?.message || "Login failed Please Try agiagn",
+      );
+    } finally {
       setLoading(false);
     }
-
   };
 
   return (
     <AuthScreenLayout>
       <div className="w-full">
-
         {/* Brand */}
         <div className="mb-12 text-center">
           <h1 className="font-serif text-4xl tracking-[0.08em] text-[#171717]">
@@ -88,7 +72,6 @@ const LoginScreen = () => {
 
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
-
           {/* Email */}
           <div className="relative">
             <Mail
@@ -140,7 +123,6 @@ const LoginScreen = () => {
 
           {/* Remember Me & Forgot Password */}
           <div className="flex items-center justify-between gap-3">
-
             <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-gray-800">
               <input
                 type="checkbox"
@@ -160,7 +142,6 @@ const LoginScreen = () => {
             >
               Forgot password?
             </button>
-
           </div>
 
           {/* Feedback */}
@@ -176,19 +157,16 @@ const LoginScreen = () => {
             disabled={loading}
             className="flex h-[58px] w-full items-center justify-center gap-3 rounded-xl bg-[#191919] text-base font-medium text-white transition duration-300 hover:bg-black hover:shadow-lg active:scale-[0.99]"
           >
-            {loading ? 'Signing in...' :'Sign in'}
+            {loading ? "Signing in..." : "Sign in"}
             {!loading && <ArrowRight size={20} />}
             {/* <ArrowRight size={20} /> */}
           </button>
-
         </form>
 
         {/* Divider */}
         <div className="my-8 flex items-center gap-5">
           <div className="h-px flex-1 bg-[#dedbd7]" />
-          <span className="text-sm text-gray-500">
-            or continue with
-          </span>
+          <span className="text-sm text-gray-500">or continue with</span>
           <div className="h-px flex-1 bg-[#dedbd7]" />
         </div>
 
@@ -206,7 +184,6 @@ const LoginScreen = () => {
         <p className="mt-12 text-center text-sm text-gray-500">
           © 2025 Velora. All rights reserved.
         </p>
-
       </div>
     </AuthScreenLayout>
   );

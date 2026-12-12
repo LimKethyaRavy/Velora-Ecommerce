@@ -28,6 +28,8 @@ import Login from "./page/public_site/Auth-PublicSite/Login";
 import ShopPage from "./page/public_site/Shop-page/ShopPage";
 import ProductDetail from "./page/public_site/productDetailPage/ProductDetail";
 import CartPage from "./page/public_site/cart/CartPage";
+import WishlistPage from "./page/public_site/wishlist-page/WishlistPage";
+import CategoryPage from "./page/public_site/Category-page/CategoryPage";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -53,8 +55,9 @@ function ProductFormPage() {
             : [];
         const lastCategoryPage = Number(firstCategoryPage?.last_page ?? 1);
         const remainingCategoryResponses = await Promise.all(
-          Array.from({ length: Math.max(0, lastCategoryPage - 1) }, (_, index) =>
-            getCategory({ page: index + 2, search: "" }),
+          Array.from(
+            { length: Math.max(0, lastCategoryPage - 1) },
+            (_, index) => getCategory({ page: index + 2, search: "" }),
           ),
         );
         const allCategories = [
@@ -121,12 +124,18 @@ function App() {
           <Route path="shop" element={<Navigate to="/shop/home" replace />} />
           <Route path="shop/home" element={<HomePage />} />
 
-          <Route path="shop/all" element={<ShopPage/>} />
-          <Route path="shop/:collection" element={<ShopPage/>} />
+          <Route path="shop/all" element={<ShopPage />} />
+          <Route path="shop/:collection" element={<ShopPage />} />
+          <Route path="categories/:categorySlug" element={<CategoryPage />} />
+          <Route path="categories/:categorySlug/:subcategorySlug" element={<CategoryPage />} />
 
-          <Route path="products/:id" element={<ProductDetail/>} />
+          <Route path="products/:id" element={<ProductDetail />} />
 
           <Route path="cart" element={<CartPage />} />
+
+          <Route path="wishlist" element={<WishlistPage />} />
+
+          
         </Route>
 
         <Route path="/admin/login" element={<LoginScreen />} />
@@ -134,7 +143,6 @@ function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/login" replace />} />
 
-        
           <Route path="storefront" element={<HomePage />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="products" element={<ProductFeature />} />

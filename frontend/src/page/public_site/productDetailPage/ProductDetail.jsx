@@ -6,6 +6,8 @@ import ProductInfo from "@/components/public-site-components/product-detail/Prod
 import ProductGallery from "@/components/public-site-components/product-detail/ProductGallery";
 import RelatedProduct from "@/components/public-site-components/product-detail/RelatedProduct";
 import CartContext from "@/feature/context/CartContext";
+import { WishlistContext } from "@/feature/context/WishlistContext";
+import ProductDetailSkeleton from "@/components/skeletons/ProductDetailSkeloton";
 const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,8 +16,12 @@ const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
-  const [wishlisted, setWishlisted] = useState(false);
   const { addtoCart } = useContext(CartContext);
+  const {
+    addtoWishlist,
+    removeFromWishlist,
+    isWishlisted,
+  } = useContext(WishlistContext);
   const { id } = useParams();
   const [relatedProduct, setRelatedProduct] = useState([]);
 
@@ -148,7 +154,18 @@ const ProductDetail = () => {
     if (colorChanged) {
       setSelectedImage(0);
     }
-  }
+  };
+
+  const handleToggleWishlist = () => {
+    if (!product) return;
+
+    const productId = product.product_id ?? product.id;
+    if (isWishlisted(productId)) {
+      removeFromWishlist(productId);
+    } else {
+      addtoWishlist(product);
+    }
+  };
 
   const handleAddToCart = () => {
   if (!selectedVariant || quantity > selectedVariant.stock_quantity) {
@@ -168,7 +185,9 @@ const ProductDetail = () => {
 };
 
 if (loading) {
-  return <div>Loading product...</div>;
+  return <div>
+    <ProductDetailSkeleton/>
+  </div>;
 }
 
 if (error) {
@@ -197,8 +216,8 @@ return (
     quantity={quantity}
     onQuantityChange={setQuantity}
     onAddToCart={handleAddToCart}
-    wishlisted={wishlisted}
-    onToggleWishlist={() => setWishlisted(!wishlisted)}
+    wishlisted={product ? isWishlisted(product.product_id ?? product.id) : false}
+    onToggleWishlist={handleToggleWishlist}
   />
 
   <RelatedProduct

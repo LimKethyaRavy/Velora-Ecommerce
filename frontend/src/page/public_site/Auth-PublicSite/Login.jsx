@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
-import { useAuth } from "../../../context/AuthContext";
+import { useAuth } from "../../../feature/context/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -68,9 +68,7 @@ const Login = () => {
   return (
     <div>
       <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white text-slate-900">
-  
         <aside className="relative hidden lg:flex flex-col justify-between bg-[#3b5570] text-white p-12 overflow-hidden">
-     
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 top-1/3 w-96 h-96 rounded-t-full border border-white/15"
@@ -106,7 +104,6 @@ const Login = () => {
           </div>
         </aside>
 
-     
         <main className="flex flex-col justify-center px-6 sm:px-14 lg:px-20 py-10 relative">
           <Link
             to="/"
@@ -162,7 +159,6 @@ const Login = () => {
               <div className="w-full border-t border-slate-200" />
             </div>
 
-    
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label

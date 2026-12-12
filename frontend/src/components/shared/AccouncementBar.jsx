@@ -8,10 +8,9 @@ const AccouncementBar = () => {
       <div className="w-full bg-[#1c1c1c] text-white">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="min-h-9 flex items-center justify-between">
-            {/* Left: Empty space for desktop alignment */}
             <div className="hidden sm:block flex-1" />
 
-            {/* Center: Promotion */}
+           
             <div className="flex items-center justify-center gap-2 flex-1">
               <Tag size={13} className="shrink-0" />
 
@@ -20,7 +19,7 @@ const AccouncementBar = () => {
               </p>
             </div>
 
-            {/* Right: Account & Language */}
+        
             <div className="hidden sm:flex items-center justify-end gap-4 flex-1 text-[11px]">
               <div className="flex items-center gap-2">
                 <a

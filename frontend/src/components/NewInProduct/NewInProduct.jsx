@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import ProductCardSkeleton from "../skeletons/ProductCardSkeleton";
 import { getProduct } from "../../service/productService";
 import CartContext from "../../feature/context/CartContext";
+import { WishlistContext } from "../../feature/context/WishlistContext";
 const formatPrice = (value) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -231,8 +232,12 @@ const NewInProduct = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [wishlist, setWishlist] = useState(() => new Set());
   const { addtoCart } = useContext(CartContext);
+  const {
+    addtoWishlist,
+    removeFromWishlist,
+    isWishlisted,
+  } = useContext(WishlistContext);
 
   useEffect(() => {
     let active = true;
@@ -272,15 +277,14 @@ const NewInProduct = () => {
     };
   }, []);
 
-  // TODO: connect these to your real wishlist / cart API or context.
   const handleToggleWishlist = useCallback((product) => {
-    setWishlist((prev) => {
-      const next = new Set(prev);
-      if (next.has(product.id)) next.delete(product.id);
-      else next.add(product.id);
-      return next;
-    });
-  }, []);
+    const productId = product.product_id ?? product.id;
+    if (isWishlisted(productId)) {
+      removeFromWishlist(productId);
+    } else {
+      addtoWishlist(product);
+    }
+  }, [addtoWishlist, removeFromWishlist, isWishlisted]);
 
   const handleAddToCart = useCallback((product) => {
     return addtoCart(product);
@@ -311,7 +315,7 @@ const NewInProduct = () => {
               <ProductCard
                 key={product.id}
                 product={product}
-                isWishlisted={wishlist.has(product.id)}
+                isWishlisted={isWishlisted(product.id)}
                 onToggleWishlist={handleToggleWishlist}
                 onAddToCart={handleAddToCart}
               />

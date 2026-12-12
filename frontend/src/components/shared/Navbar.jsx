@@ -11,26 +11,20 @@ import {
   Package,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../feature/context/AuthContext";
 import CartContext from "../../feature/context/CartContext";
-import { getCategory } from "../../service/categoryService";
-
+import CategoryContext from "@/feature/context/CategoryContext";
+import NavbarSearch from "./NavbarSearch";
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const { user, isAuthenticate, logoutPublic } = useAuth();
   const { cartCount } = useContext(CartContext);
+  const { categories, loading: categoriesLoading } =
+    useContext(CategoryContext);
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
-
-  const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "Shop", path: "/shop", dropdown: true },
-    { name: "Categories", path: "/categories", dropdown: true },
-    { name: "About", path: "/about" },
-    { name: "Contact", path: "/contact" },
-  ];
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -62,42 +56,8 @@ const Navbar = () => {
       .join("");
   };
 
-  const [categories, setCategories] = useState([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const firstResponse = await getCategory({ page: 1, search: "" });
-        const firstPage = firstResponse?.data ?? firstResponse;
-        const firstRows = Array.isArray(firstPage?.data)
-          ? firstPage.data
-          : Array.isArray(firstPage)
-            ? firstPage
-            : [];
-        const lastPage = Number(firstPage?.last_page ?? 1);
-        const remainingResponses = await Promise.all(
-          Array.from({ length: Math.max(0, lastPage - 1) }, (_, index) =>
-            getCategory({ page: index + 2, search: "" }),
-          ),
-        );
-
-        setCategories([
-          ...firstRows,
-          ...remainingResponses.flatMap((response) => {
-            const page = response?.data ?? response;
-            return Array.isArray(page?.data) ? page.data : [];
-          }),
-        ]);
-      } catch (error) {
-        console.error("Category fetching error:", error);
-      } finally {
-        setCategoriesLoading(false);
-      }
-    };
-
-    fetchCategories();
-  }, []);
+  const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
+  const [expandedCategory, setExpandedCategory] = useState(null);
 
   const mainCategories = categories.filter(
     (category) =>
@@ -229,9 +189,8 @@ const Navbar = () => {
                     <div className="grid grid-cols-3 gap-x-8 gap-y-7">
                       {mainCategories.map((category) => (
                         <div key={category.id}>
-                        
                           <Link
-                            to={`/shop?category=${encodeURIComponent(category.slug)}`}
+                            to={`/categories/${encodeURIComponent(category.slug)}`}
                             className="text-sm font-semibold text-[#1c1c1c] hover:text-[#a58b73] transition-colors"
                           >
                             {category.name}
@@ -241,7 +200,7 @@ const Navbar = () => {
                             {getSubCategories(category.id).map((sub) => (
                               <Link
                                 key={sub.id}
-                                to={`/shop?category=${encodeURIComponent(sub.slug)}`}
+                                to={`/categories/${encodeURIComponent(category.slug)}/${encodeURIComponent(sub.slug)}`}
                                 className="text-xs text-gray-500 hover:text-[#a58b73] transition-colors"
                               >
                                 {sub.name}
@@ -277,13 +236,7 @@ const Navbar = () => {
 
           <div className="flex items-center gap-3 sm:gap-5">
             <div className="hidden md:flex items-center bg-[#f5f3f1] rounded-full px-4 py-2 w-[190px] xl:w-[220px]">
-              <Search size={16} className="text-gray-500 shrink-0" />
-
-              <input
-                type="text"
-                placeholder="Search products..."
-                className="w-full bg-transparent outline-none border-none pl-2 text-xs text-gray-700 placeholder:text-gray-400"
-              />
+              <NavbarSearch variant="desktop"/>
             </div>
 
             <Link
@@ -395,7 +348,7 @@ const Navbar = () => {
               </Link>
             )}
 
-            {/* Mobile Menu Button */}
+       
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               className="lg:hidden text-gray-800 hover:text-[#a58b73] transition-colors"
@@ -410,28 +363,128 @@ const Navbar = () => {
         {menuOpen && (
           <div className="lg:hidden border-t border-gray-100 py-5">
             <div className="flex items-center bg-[#f5f3f1] rounded-full px-4 py-3 mb-5 md:hidden">
-              <Search size={17} className="text-gray-500" />
+              
 
-              <input
-                type="text"
-                placeholder="Search products..."
-                className="w-full bg-transparent outline-none pl-2 text-sm"
-              />
+              <NavbarSearch variant="mobile"/>
             </div>
 
             <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  onClick={closeMenu}
-                  className="flex items-center justify-between px-3 py-3 text-sm text-gray-800 hover:bg-[#f5f3f1] hover:text-[#a58b73] rounded-md transition-colors"
-                >
-                  {link.name}
+        
+              <Link
+                to="/"
+                onClick={closeMenu}
+                className="px-3 py-3 text-sm text-gray-800 hover:bg-[#f5f3f1]"
+              >
+                Home
+              </Link>
 
-                  {link.dropdown && <ChevronDown size={15} />}
-                </Link>
-              ))}
+              <Link
+                to="/shop"
+                onClick={closeMenu}
+                className="px-3 py-3 text-sm text-gray-800 hover:bg-[#f5f3f1]"
+              >
+                Shop
+              </Link>
+
+            
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setMobileCategoriesOpen((prev) => !prev)}
+                  className="w-full flex items-center justify-between px-3 py-3 text-sm text-gray-800 hover:bg-[#f5f3f1]"
+                >
+                  Categories
+                  <ChevronDown
+                    size={15}
+                    className={`transition-transform duration-200 ${
+                      mobileCategoriesOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {mobileCategoriesOpen && (
+                  <div className="pl-5 pr-3 pb-3">
+                    {categoriesLoading ? (
+                      <p className="text-xs text-gray-400 py-2">
+                        Loading categories...
+                      </p>
+                    ) : mainCategories.length > 0 ? (
+                      mainCategories.map((category) => (
+                        <div key={category.id}>
+                          <div className="flex items-center justify-between py-2">
+                            <Link
+                              to={`/categories/${encodeURIComponent(category.slug)}`}
+                              onClick={closeMenu}
+                              className="text-sm font-medium text-gray-800 hover:text-[#a58b73]"
+                            >
+                              {category.name}
+                            </Link>
+
+                            {getSubCategories(category.id).length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedCategory((prev) =>
+                                    prev === category.id ? null : category.id,
+                                  )
+                                }
+                                className="p-2 text-gray-500"
+                                aria-label={`Toggle ${category.name} subcategories`}
+                              >
+                                <ChevronDown
+                                  size={14}
+                                  className={`transition-transform duration-200 ${
+                                    expandedCategory === category.id
+                                      ? "rotate-180"
+                                      : ""
+                                  }`}
+                                />
+                              </button>
+                            )}
+                          </div>
+
+                          {expandedCategory === category.id && (
+                            <div className="ml-3 border-l border-gray-200 pl-4 pb-2 flex flex-col gap-3">
+                              {getSubCategories(category.id).map((sub) => (
+                                <Link
+                                  key={sub.id}
+                                  to={`/categories/${encodeURIComponent(category.slug)}/${encodeURIComponent(sub.slug)}`}
+                                  onClick={closeMenu}
+                                  className="text-xs text-gray-500 hover:text-[#a58b73]"
+                                >
+                                  {sub.name}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-xs text-gray-400 py-2">
+                        No categories available.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+           
+              <Link
+                to="/about"
+                onClick={closeMenu}
+                className="px-3 py-3 text-sm text-gray-800 hover:bg-[#f5f3f1]"
+              >
+                About
+              </Link>
+
+
+              <Link
+                to="/contact"
+                onClick={closeMenu}
+                className="px-3 py-3 text-sm text-gray-800 hover:bg-[#f5f3f1]"
+              >
+                Contact
+              </Link>
             </nav>
 
             <div className="border-t border-gray-100 mt-4 pt-4 px-3">

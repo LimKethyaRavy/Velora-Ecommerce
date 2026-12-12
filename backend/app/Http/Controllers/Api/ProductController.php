@@ -50,14 +50,30 @@ class ProductController extends Controller
             $query->where('category_id', $request->category_id);
         }
 
-        if ($request->filled('category')) {
+        if ($request->filled('subcategory')) {
+
+            $parentSlug = strtolower($request->input('category'));
+            $subcategorySlug = strtolower($request->input('subcategory'));
+
+            $query->whereHas('category', function ($categoryQuery) use ($parentSlug, $subcategorySlug) {
+
+                $categoryQuery
+                    ->where('slug', $subcategorySlug)
+                    ->whereHas('parent', function ($parentQuery) use ($parentSlug) {
+                        $parentQuery->where('slug', $parentSlug);
+                    });
+            });
+        } elseif ($request->filled('category')) {
+
             $category = strtolower($request->input('category'));
 
-            if (in_array($category, ['women', 'men', 'unisex'], true)) {
+            if (in_array($category, ['women', 'men', 'unisex', 'kids', 'accessories'], true)) {
+
                 $query->whereHas('category', function ($categoryQuery) use ($category) {
                     $categoryQuery->where('gender', $category);
                 });
             } else {
+
                 $query->whereHas('category', function ($categoryQuery) use ($category) {
                     $categoryQuery
                         ->where('slug', $category)
@@ -121,7 +137,7 @@ class ProductController extends Controller
             $query->whereJsonContains('tags', 'best_seller');
         }
 
-        
+
         if ($request->boolean('trending')) {
             $query->whereJsonContains('tags', 'trending');
         }
@@ -171,6 +187,8 @@ class ProductController extends Controller
                 $query->whereJsonContains('tags', 'trending');
                 break;
         }
+
+
 
         $prodcut = $query->paginate((int) $request->input('per_page', 10));
 

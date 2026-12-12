@@ -2,17 +2,23 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
-import AuthProvider from "./context/AuthContext.jsx";
+import AuthProvider from "./feature/context/AuthContext.jsx";
 import { AlertProvider } from "./UI/AlertModel.jsx";
 import { CartProvider } from "./feature/context/CartContext";
+import { WishlistProvider } from "./feature/context/WishlistContext";
+import { CategoryProvider } from "./feature/context/CategoryContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <AuthProvider>
       <CartProvider>
-        <AlertProvider>
-          <App />
-        </AlertProvider>
+        <WishlistProvider>
+          <CategoryProvider>
+            <AlertProvider>
+              <App />
+            </AlertProvider>
+          </CategoryProvider>
+        </WishlistProvider>
       </CartProvider>
     </AuthProvider>
   </StrictMode>,

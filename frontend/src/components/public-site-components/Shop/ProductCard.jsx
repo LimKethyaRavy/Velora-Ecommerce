@@ -3,10 +3,18 @@ import { useContext, useState } from "react";
 import { Heart, ShoppingBag, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import CartContext from "../../../feature/context/CartContext";
+import { WishlistContext } from "../../../feature/context/WishlistContext";
 
 const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = false }) => {
   const [added, setAdded] = useState(false);
   const { addtoCart } = useContext(CartContext);
+  const {
+    addtoWishlist,
+    removeFromWishlist,
+    isWishlisted: checkIsWishlisted,
+  } = useContext(WishlistContext);
+  const productId = product.product_id ?? product.id;
+  const wishlisted = isWishlisted || checkIsWishlisted(productId);
 
   const primaryImage =
     product.primary_image ??
@@ -34,6 +42,19 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = fa
     if (addedSuccessfully) {
       setAdded(true);
       setTimeout(() => setAdded(false), 1500);
+    }
+  };
+
+  const handleToggleWishlist = () => {
+    if (onToggleWishlist) {
+      onToggleWishlist(product);
+      return;
+    }
+
+    if (wishlisted) {
+      removeFromWishlist(productId);
+    } else {
+      addtoWishlist(product);
     }
   };
 
@@ -77,15 +98,15 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, isWishlisted = fa
       
         <button
           type="button"
-          onClick={() => onToggleWishlist?.(product)}
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          aria-pressed={isWishlisted}
+          onClick={handleToggleWishlist}
+          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          aria-pressed={wishlisted}
           className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-gray-800 shadow-sm transition-all duration-300 hover:scale-110 hover:bg-white"
         >
           <Heart
             size={17}
             strokeWidth={1.7}
-            className={isWishlisted ? "fill-red-500 text-red-500" : ""}
+            className={wishlisted ? "fill-red-500 text-red-500" : ""}
           />
         </button>
 
