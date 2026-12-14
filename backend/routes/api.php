@@ -35,6 +35,10 @@ Route::get('/auth/google', [AuthController::class, 'redirectToGoogle']);
 
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallBack']);
 
+Route::get('/auth/facebook', [AuthController::class, 'redirectToFacebook']);
+
+Route::get('/auth/facebook/callback', [AuthController::class, 'handelFacebookCallBack']);
+
 Route::get('/suppliers/all', [SupplierController::class, 'index'])->name('suppliers.index');
 
 Route::post('/suppliers/create', [SupplierController::class, 'store'])->name('suppliers.store');

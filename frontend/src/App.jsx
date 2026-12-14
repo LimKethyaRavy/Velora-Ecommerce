@@ -30,6 +30,9 @@ import ProductDetail from "./page/public_site/productDetailPage/ProductDetail";
 import CartPage from "./page/public_site/cart/CartPage";
 import WishlistPage from "./page/public_site/wishlist-page/WishlistPage";
 import CategoryPage from "./page/public_site/Category-page/CategoryPage";
+import GoogleCallback from "./page/public_site/Auth-PublicSite/GoogleCallback/GoogleCallback";
+import FacebookCallBack from "./page/public_site/Auth-PublicSite/FacebookCallBack/FacebookCallBack";
+import UserProfile from "./page/User/UserProfile";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -119,6 +122,9 @@ function App() {
           <Route path="/register" element={<Register />} />
 
           <Route path="/login" element={<Login />} />
+          <Route path="/profile" element={<UserProfile/>} />
+          <Route path="callback" element={<GoogleCallback />} />
+          <Route path="callback" element={<FacebookCallBack />} />
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="home" element={<HomePage />} />
           <Route path="shop" element={<Navigate to="/shop/home" replace />} />
@@ -127,15 +133,16 @@ function App() {
           <Route path="shop/all" element={<ShopPage />} />
           <Route path="shop/:collection" element={<ShopPage />} />
           <Route path="categories/:categorySlug" element={<CategoryPage />} />
-          <Route path="categories/:categorySlug/:subcategorySlug" element={<CategoryPage />} />
+          <Route
+            path="categories/:categorySlug/:subcategorySlug"
+            element={<CategoryPage />}
+          />
 
           <Route path="products/:id" element={<ProductDetail />} />
 
           <Route path="cart" element={<CartPage />} />
 
           <Route path="wishlist" element={<WishlistPage />} />
-
-          
         </Route>
 
         <Route path="/admin/login" element={<LoginScreen />} />

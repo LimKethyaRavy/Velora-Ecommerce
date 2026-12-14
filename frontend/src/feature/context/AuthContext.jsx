@@ -50,6 +50,7 @@ const AuthProvider = ({ children }) => {
     localStorage.setItem("public_token", data.token);
     localStorage.setItem("public_user", JSON.stringify(data.user));
     localStorage.setItem("auth_token", data.token);
+    localStorage.setItem("facebook_auth", data.token);
 
     setToken(data.token);
     setUser(data.user);
@@ -62,12 +63,18 @@ const AuthProvider = ({ children }) => {
     localStorage.removeItem("auth_token");
     localStorage.removeItem("public_user");
     localStorage.removeItem("user");
+    localStorage.removeItem("oauth_token");
+       localStorage.removeItem("facebook_auth");
     setToken(null);
     setUser(null);
   };
 
   const loginPublicWithToken = async (oauthtoekn) => {
     localStorage.setItem("public_token", oauthtoekn);
+    localStorage.setItem("oauth_token", oauthtoekn);
+     localStorage.setItem("facebook_auth", oauthtoekn);
+
+
     setToken(oauthtoekn);
 
     const userData = await authService.getCurrentuser(oauthtoekn);

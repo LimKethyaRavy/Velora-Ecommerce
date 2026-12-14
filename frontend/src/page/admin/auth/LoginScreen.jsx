@@ -48,7 +48,7 @@ const LoginScreen = () => {
   return (
     <AuthScreenLayout>
       <div className="w-full">
-        {/* Brand */}
+ 
         <div className="mb-12 text-center">
           <h1 className="font-serif text-4xl tracking-[0.08em] text-[#171717]">
             VELORA
@@ -59,7 +59,7 @@ const LoginScreen = () => {
           </p>
         </div>
 
-        {/* Heading */}
+ 
         <div className="mb-10 text-center">
           <h2 className="text-4xl font-semibold tracking-tight text-[#191919]">
             Welcome Back
@@ -70,9 +70,9 @@ const LoginScreen = () => {
           </p>
         </div>
 
-        {/* Login Form */}
+
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Email */}
+         
           <div className="relative">
             <Mail
               size={21}
@@ -90,7 +90,6 @@ const LoginScreen = () => {
             />
           </div>
 
-          {/* Password */}
           <div className="relative">
             <LockKeyhole
               size={21}
@@ -121,7 +120,7 @@ const LoginScreen = () => {
             </button>
           </div>
 
-          {/* Remember Me & Forgot Password */}
+     
           <div className="flex items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-gray-800">
               <input
@@ -144,7 +143,7 @@ const LoginScreen = () => {
             </button>
           </div>
 
-          {/* Feedback */}
+      
           {message && (
             <p role="status" className="text-center text-sm text-gray-600">
               {message}
@@ -159,18 +158,18 @@ const LoginScreen = () => {
           >
             {loading ? "Signing in..." : "Sign in"}
             {!loading && <ArrowRight size={20} />}
-            {/* <ArrowRight size={20} /> */}
+           
           </button>
         </form>
 
-        {/* Divider */}
+ 
         <div className="my-8 flex items-center gap-5">
           <div className="h-px flex-1 bg-[#dedbd7]" />
           <span className="text-sm text-gray-500">or continue with</span>
           <div className="h-px flex-1 bg-[#dedbd7]" />
         </div>
 
-        {/* Google Login */}
+    
         <button
           type="button"
           disabled
@@ -180,7 +179,7 @@ const LoginScreen = () => {
           Continue with Google
         </button>
 
-        {/* Footer */}
+     
         <p className="mt-12 text-center text-sm text-gray-500">
           © 2025 Velora. All rights reserved.
         </p>

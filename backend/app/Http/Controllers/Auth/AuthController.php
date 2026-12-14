@@ -5,197 +5,221 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Socialite\Facades\Socialite;
+use Throwable;
 
 class AuthController extends Controller
 {
-    // public function ensureCustomerPf(User $user): void {
+    public function index(): JsonResponse
+    {
+        $users = User::latest()->get();
 
-    // if($user->role === "customer") {
+        return response()->json([
+            'success' => true,
+            'message' => 'Users retrieved successfully',
+            'data' => $users,
+        ], 200);
+    }
 
-    // $nameParts = explode('', $user->name, 2);
+    public function register(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => [
+                'required',
+                'confirmed',
+                Password::min(8)->mixedCase()->numbers()->symbols()->uncompromised(),
+            ],
+        ]);
 
-    // User::create([
+        try {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => strtolower($validated['email']),
+                'password' => Hash::make($validated['password']),
+                'role' => 'customer',
+            ]);
 
-    //     'user_id'  => $user->id,
-    //     'first_name' => $nameParts[0] ?? $user->name,
-    //     'last_name' => $nameParts[1] ?? ' ',
+            $token = $user->createToken('auth_token')->plainTextToken;
 
-    // ]);
-    // }
+            return response()->json([
+                'success' => true,
+                'message' => 'Account created successfully',
+                'token' => $token,
+                'token_type' => 'Bearer',
+                'data' => $user,
+            ], 201);
+        } catch (Throwable $e) {
+            report($e);
 
-    // }
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create account',
+            ], 500);
+        }
+    }
 
-    public function index(){
+    public function login(Request $request): JsonResponse
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+        ]);
 
-    $users = User::lastest()->get();
+        try {
+            $user = User::where('email', strtolower($credentials['email']))->first();
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Get user successfully',
-        'data' => $users
-    ], 200);
+            if (! $user || ! $user->password || ! Hash::check($credentials['password'], $user->password)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Incorrect email or password',
+                ], 401);
+            }
+
+            $user->tokens()->delete();
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Login successful',
+                'token' => $token,
+                'token_type' => 'Bearer',
+                'user' => $user,
+            ], 200);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to log in right now',
+            ], 500);
+        }
+    }
+
+    public function redirectToGoogle(): RedirectResponse
+    {
+        /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
+        $driver = Socialite::driver('google');
+
+        return $driver->stateless()->redirect();
+    }
+
+    public function handleGoogleCallBack(): RedirectResponse
+    {
+        $frontendUrl = rtrim((string) config('services.frontend_url', 'http://localhost:5173'), '/');
+
+        try {
+            /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
+            $driver = Socialite::driver('google');
+
+            $googleUser = $driver->stateless()->user();
+            $email = $googleUser->getEmail();
+
+            if (! $email) {
+                return redirect()->away("{$frontendUrl}/login?error=" . urlencode('Google account did not provide an email address.'));
+            }
+
+            $normalizedEmail = strtolower($email);
+            $user = User::where('email', $normalizedEmail)->first();
+
+            if (! $user) {
+                $user = User::create([
+                    'name' => $googleUser->getName() ?: 'Google User',
+                    'email' => $normalizedEmail,
+                    'google_id' => $googleUser->getId(),
+                    'avatar' => $googleUser->getAvatar(),
+                    'role' => 'customer',
+                ]);
+            } else {
+                $user->update([
+                    'name' => $googleUser->getName() ?: $user->name,
+                    'google_id' => $googleUser->getId(),
+                    'avatar' => $googleUser->getAvatar(),
+                ]);
+            }
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            return redirect()->away("{$frontendUrl}/callback?token=" . urlencode($token));
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->away("{$frontendUrl}/login?error=" . urlencode('Google sign-in failed. Please try again.'));
+        }
+    }
+
+    public function redirectToFacebook(): RedirectResponse {
+         /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
+
+         $driver = Socialite::driver('facebook');
+
+         return $driver->stateless()->redirect();
+
 
     }
 
-    public function register(Request $request) {
+    public function handleFacebookCallBack(): RedirectResponse{
 
-    try {
+    $frontendUrl = rtrim((string) config('services.frontend_url', 'http://localhost:5173'), '/');
+    try{
 
-    $validated = $request->validate([
+         /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
 
-    'name' => 'required|string|max:255',
-    'email' => 'required|email|max:255|unique:users',
-    'password' => [
-        'required',
-        'confirmed',
-        Password::min(8)->mixedCase()  
-            ->numbers()
-            ->symbols()    
-            ->uncompromised()
-    ]
+         $driver = Socialite::driver('facebook');
 
-    ]);
+         $facebookUser = $driver->stateless()->user();
 
-    $user = User::create([
-        'name' => $request->name,
-        'email' => $request->email,
-        'password' => Hash::make($request->password),
-        'role' => 'customer'
-    ]);
+         $facebookId = $facebookUser->getId();
+         $email = $facebookUser->getEmail();
+         $normolizedEmail = $email ? strtolower($email) : null;
 
-    // $this->ensureCustomerPf($user);
+         $user = User::query()->where('facebook_id', $facebookId)->when($normolizedEmail, fn($query) => $query->orWhere('email', $normolizedEmail))->first();
 
-    $token = $user->createToken('auth_token')->plainTextToken;
+         if(!$user) {
+            $user = User::create([
+                'name' => $facebookUser->getName() ? : 'Facebook User',
+                'email' => $normalizedEmail ?? "{$facebookId}@facebook.local",
+                'facebook_id' => $facebookId,
+                'avatar' => $facebookUser->getAvatar(),
+                'role' => 'customer',
+            ]);
 
-    return response()->json([
-        'success' => true,
-        'message' => 'User create successfully',
-        'token' => $token,
-        'token_type' => 'Bearer',
-        'data' => $user
 
-    ], 201);
+         } else {
+
+         $updates = [
+                    'name' => $facebookUser->getName() ?: $user->name,
+                    'facebook_id' => $facebookId,
+                ];
+
+                if ($facebookUser->getAvatar()) {
+                    $updates['avatar'] = $facebookUser->getAvatar();
+                }
+
+                if ($normolizedEmail && ! $user->email) {
+                    $updates['email'] = $normolizedEmail;
+                }
+
+                $user->update($updates);
+
+         }
+
+        $token = $user->createToken('facebook_auth')->plainTextToken;
+
+        return redirect()->away("{$frontendUrl}/callback?token=" . urlencode($token));
 
     }catch(Exception $e){
 
-    return response()->json([
-        'success' => false,
-        'message' => 'failed to create an account'. $e,
+    report($e);
 
-    ], 400);
-
-
-
-    }
-
-    }
-
-    public function login(Request $request) {
-
-    try {
-
-    $credentials = $request->validate([
-
-    'email' => 'required|email|',
-    'password' => 'required|string' 
-
-    ]);
-
-    $user = User::where('email', strtolower($credentials[
-        'email'
-    ]))->first();
-
-    if(!$user || !Hash::check($credentials['password'], $user->password)){
-
-    return response()->json([
-
-        'message' => 'Inccorect Email or Password'
-    ], 401);
-
-    }
-
-    $user->tokens()->delete();
-
-    $token = $user->createToken('auth_token')->plainTextToken;
-
-    return response()->json([
-        'success' => true,
-        'message' =>'Login Successfully',
-        'token' => $token,
-        'token_type' => 'Bearer',
-        'user' =>$user
-    ], 200);
-
-    }catch(Exception $e){
-
-    return response()->json([
-        'success' => false,
-        'message' => 'Error'.$e
-        
-    ], 500);
+    return redirect()->away("{$frontendUrl}/login?error=" . urlencode('Facebook sign-in failed. Please try again.'));
 
     }
     }
-
-    public function redirectToGoogle() {
-
-      /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
-
-    $driver = Socialite::driver('google');
-
-    return $driver->stateless()->redirect();
-
-   
-
-    }
-
-    public function handleGoogleCallBack() {
-
-    $frontendUrl = env('FRONTEND_URL', 'http://localhost:5173');
-
-    try {
-
-     /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
-
-    $driver = Socialite::driver('google');
-
-    $googleUser = $driver->stateless()->user();
-
-    if(!$googleUser->getEmail()) {
-        throw new \Exception('
-        Google account does not provide an email
-        ');
-    }
-
-    $user = User::updateorCreate([
-
-    // ==============use to find user email================
-
-    'email' => $googleUser->getEmail(),
-    ],
-    [
-    'name' => $googleUser->getName(),
-    'google_id' => $googleUser->getId(),
-    'avatar' => $googleUser->getAvatar()
-    
-    ]);
-
-    $token = $user->createToken('auth_token')->plainTextToken;
-
-    return redirect()->away("{$frontendUrl}/callback?token={$token}");
-
-    }catch(Exception $e){
-
-      return redirect()->away("{$frontendUrl}/login?error=" . urlencode($e->getMessage()));
-     }
-
-
-    }
-
-
 }

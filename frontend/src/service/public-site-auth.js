@@ -1,49 +1,39 @@
 import { api } from "../libs/api";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 
 export const authService = {
+  // ===============Register==============
 
-    // ===============Register==============
+  async register({ name, email, password }) {
+    const response = await api.post("/register", {
+      name: name.trim(),
+      email: email.trim(),
+      password,
+      password_confirmation: password,
+    });
 
-    async register ({
-        name, email, password
-    }) {
+    return response.data;
+  },
 
-        const response = await api.post('/register', {
+  async login({ email, password }) {
+    const response = await api.post("/login", {
+      email: email.trim(),
+      password,
+    });
 
-            name: name.trim(),
-            email: email.trim(),
-            password,
-            password_confirmation: password
-        });
+    return response.data;
+  },
 
-        return response.data;
+  async getCurrentuser() {
+    const response = await api.get("/user");
+    return response.data;
+  },
 
-    },
+  // ============For redirect to oauth service============
 
-    async login ({email, password}) {
-
-        const response = await api.post('/login', {
-
-            email: email.trim(),
-            password,
-        });
-
-        return response.data;
-    },
-
-    async getCurrentuser() {
-
-        const response = await api.get('/user');
-        return response.data;
-    },
-
-    // ============For redirect to oauth service============
-
-    redirectToSocialProvider(provider, redirectTo = '/') {
-
-        sessionStorage.setItem('auth_redirect', redirectTo);
-        window.location.href = `${API_URL}/auth/${provider}/redirect`;
-    }
-}
+  redirectToSocialProvider(provider, redirectTo = "/") {
+    sessionStorage.setItem("auth_redirect", redirectTo);
+    window.location.href = `${API_URL}/auth/${provider}`;
+  },
+};
