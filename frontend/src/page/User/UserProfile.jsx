@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/feature/context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import ProfileSidebar from "@/components/public-site-components/User-Profile-components/AccountSecurity";
-
+import ProfileSidebar from "@/components/public-site-components/User-Profile-components/ProfileSidebar";
+import ProfileOverview from "@/components/public-site-components/User-Profile-components/ProfileOverview";
+import OrderHistory from "@/components/public-site-components/User-Profile-components/OrderHistory";
+import Order from "../admin/Order";
 const UserProfile = () => {
   const { user, isAuthenticate, logoutPublic } = useAuth();
   const naviagte = useNavigate();
   const [activeSection, setActiveSection] = useState("overview");
-
-  
 
   useEffect(() => {
     if (!isAuthenticate) {
@@ -21,29 +21,45 @@ const UserProfile = () => {
   }, [isAuthenticate, naviagte]);
 
   const handleLogout = () => {
-  logoutPublic();
-  navigate("/login", { replace: true });
-};
+    logoutPublic();
+    naviagte("/login", { replace: true });
+  };
   return (
-    <div>
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto flex max-w-7xl">
+    <div className="min-h-screen bg-white">
+      <div className="w-full">
+        <div className="flex flex-col lg:min-h-[calc(100vh-1px)] lg:flex-row">
           <ProfileSidebar
             activeSection={activeSection}
             onSectionChange={setActiveSection}
             onLogout={handleLogout}
           />
 
-          <main className="flex-1 p-8">
-            <h1 className="text-3xl font-semibold">
-              {activeSection === "overview" && "Overview"}
-              {activeSection === "personal" && "Personal Information"}
-              {activeSection === "orders" && "My Orders"}
-              {activeSection === "addresses" && "Address Book"}
-              {activeSection === "security" && "Account Security"}
-            </h1>
-
-            <p className="mt-2 text-gray-500">Welcome back, {user?.name}.</p>
+          <main className="min-w-0 flex-1 p-6 md:p-10 lg:p-12">
+            {activeSection === "overview" && (
+              <ProfileOverview
+                user={user}
+                onEditProfile={() => setActiveSection("personal")}
+              />
+            )}
+            {activeSection === "personal" && (
+              <h1 className="text-2xl font-semibold sm:text-3xl">
+                Personal Information
+              </h1>
+            )}
+            {activeSection === "orders" && ( 
+              <OrderHistory/>
+            
+            )}
+            {activeSection === "addresses" && (
+              <h1 className="text-2xl font-semibold sm:text-3xl">
+                Address Book
+              </h1>
+            )}
+            {activeSection === "security" && (
+              <h1 className="text-2xl font-semibold sm:text-3xl">
+                Account Security
+              </h1>
+            )}
           </main>
         </div>
       </div>

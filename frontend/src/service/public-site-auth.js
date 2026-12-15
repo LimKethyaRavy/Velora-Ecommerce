@@ -5,10 +5,12 @@ const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 export const authService = {
   // ===============Register==============
 
-  async register({ name, email, password }) {
+  async register({ name, email, gender, phone_number, password }) {
     const response = await api.post("/register", {
       name: name.trim(),
       email: email.trim(),
+      gender: gender.trim().toLowerCase(),
+      phone_number: phone_number.trim(),
       password,
       password_confirmation: password,
     });

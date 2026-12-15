@@ -13,6 +13,8 @@ const Register = ({ onAuthSuccess }) => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    gender: "",
+    phone_number: "",
     password: "",
     agreeTerms: false,
     newsletter: false,
@@ -40,6 +42,11 @@ const Register = ({ onAuthSuccess }) => {
     const newErrors = {};
 
     if (!formData.name.trim()) newErrors.name = "Please enter your name.";
+
+    if (!formData.gender.trim()) newErrors.gender = "Please enter your gender.";
+
+    if (!formData.phone_number.trim())
+      newErrors.phone_number = "Please enter your Phone Number.";
     if (!formData.email.trim()) {
       newErrors.email = "Please enter your email.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
@@ -83,6 +90,8 @@ const Register = ({ onAuthSuccess }) => {
         setErrors({
           name: serverErrors.name?.[0] || "",
           email: serverErrors.email?.[0] || "",
+          gender: serverErrors.gender?.[0] || "",
+          phone_number: serverErrors.phone_number?.[0] || "",
           password: serverErrors.password?.[0] || "",
         });
       } else {
@@ -103,7 +112,6 @@ const Register = ({ onAuthSuccess }) => {
   return (
     <div>
       <div className="w-full max-w-md mx-auto py-8 px-4">
-        {/* Back to store */}
         <div className="mb-10">
           <Link
             to="/"
@@ -114,13 +122,11 @@ const Register = ({ onAuthSuccess }) => {
           </Link>
         </div>
 
-        {/* Heading */}
         <h1 className="font-serif text-3xl text-neutral-900 mb-1">
           Create account
         </h1>
         <p className="text-xs text-neutral-500 mb-6">It only takes a minute.</p>
 
-        {/* Google & Facebook */}
         <div className="grid grid-cols-2 gap-3 mb-5">
           <button
             type="button"
@@ -159,7 +165,6 @@ const Register = ({ onAuthSuccess }) => {
 
         {/* Registration Form */}
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {/* Full name */}
           <div>
             <label className="block text-xs font-medium text-neutral-800 mb-1">
               Full name
@@ -169,7 +174,7 @@ const Register = ({ onAuthSuccess }) => {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              placeholder="Emma Laurent"
+              placeholder="example:sovanDara"
               className={`w-full px-3 py-2.5 text-xs border outline-none transition ${
                 errors.name
                   ? "border-red-500"
@@ -181,7 +186,58 @@ const Register = ({ onAuthSuccess }) => {
             )}
           </div>
 
-          {/* Email */}
+          <div>
+            <label
+              htmlFor="gender"
+              className="block text-xs font-medium text-neutral-800 mb-1"
+            >
+              Gender
+            </label>
+            <input
+              id="gender"
+              type="text"
+              name="gender"
+              value={formData.gender}
+              onChange={handleChange}
+              placeholder="example: male"
+              className={`w-full px-3 py-2.5 text-xs border outline-none transition ${
+                errors.gender
+                  ? "border-red-500"
+                  : "border-neutral-300 focus:border-neutral-900"
+              }`}
+            />
+            {errors.gender && (
+              <p className="mt-1 text-[11px] text-red-600">{errors.gender}</p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="phone_number"
+              className="block text-xs font-medium text-neutral-800 mb-1"
+            >
+              Phone Number
+            </label>
+            <input
+              id="phone_number"
+              type="tel"
+              name="phone_number"
+              value={formData.phone_number}
+              onChange={handleChange}
+              placeholder="example: 012345678"
+              className={`w-full px-3 py-2.5 text-xs border outline-none transition ${
+                errors.phone_number
+                  ? "border-red-500"
+                  : "border-neutral-300 focus:border-neutral-900"
+              }`}
+            />
+            {errors.phone_number && (
+              <p className="mt-1 text-[11px] text-red-600">
+                {errors.phone_number}
+              </p>
+            )}
+          </div>
+
           <div>
             <label className="block text-xs font-medium text-neutral-800 mb-1">
               Email
@@ -203,7 +259,6 @@ const Register = ({ onAuthSuccess }) => {
             )}
           </div>
 
-          {/* Password */}
           <div>
             <label className="block text-xs font-medium text-neutral-800 mb-1">
               Password

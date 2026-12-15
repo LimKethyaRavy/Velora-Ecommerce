@@ -31,6 +31,8 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
+            'gender' => 'required|in:male,female,other',
+            'phone_number' => 'required|string|max:20',
             'password' => [
                 'required',
                 'confirmed',
@@ -42,6 +44,8 @@ class AuthController extends Controller
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => strtolower($validated['email']),
+                'gender' => $validated['gender'],
+                'phone_number' => $validated['phone_number'],
                 'password' => Hash::make($validated['password']),
                 'role' => 'customer',
             ]);
@@ -154,46 +158,44 @@ class AuthController extends Controller
         }
     }
 
-    public function redirectToFacebook(): RedirectResponse {
-         /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
+    public function redirectToFacebook(): RedirectResponse
+    {
+        /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
 
-         $driver = Socialite::driver('facebook');
+        $driver = Socialite::driver('facebook');
 
-         return $driver->stateless()->redirect();
-
-
+        return $driver->stateless()->redirect();
     }
 
-    public function handleFacebookCallBack(): RedirectResponse{
+    public function handelFacebookCallBack(): RedirectResponse
+    {
 
-    $frontendUrl = rtrim((string) config('services.frontend_url', 'http://localhost:5173'), '/');
-    try{
+        $frontendUrl = rtrim((string) config('services.frontend_url', 'http://localhost:5173'), '/');
+        try {
 
-         /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
+            /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
 
-         $driver = Socialite::driver('facebook');
+            $driver = Socialite::driver('facebook');
 
-         $facebookUser = $driver->stateless()->user();
+            $facebookUser = $driver->stateless()->user();
 
-         $facebookId = $facebookUser->getId();
-         $email = $facebookUser->getEmail();
-         $normolizedEmail = $email ? strtolower($email) : null;
+            $facebookId = $facebookUser->getId();
+            $email = $facebookUser->getEmail();
+            $normolizedEmail = $email ? strtolower($email) : null;
 
-         $user = User::query()->where('facebook_id', $facebookId)->when($normolizedEmail, fn($query) => $query->orWhere('email', $normolizedEmail))->first();
+            $user = User::query()->where('facebook_id', $facebookId)->when($normolizedEmail, fn($query) => $query->orWhere('email', $normolizedEmail))->first();
 
-         if(!$user) {
-            $user = User::create([
-                'name' => $facebookUser->getName() ? : 'Facebook User',
-                'email' => $normalizedEmail ?? "{$facebookId}@facebook.local",
-                'facebook_id' => $facebookId,
-                'avatar' => $facebookUser->getAvatar(),
-                'role' => 'customer',
-            ]);
+            if (!$user) {
+                $user = User::create([
+                    'name' => $facebookUser->getName() ?: 'Facebook User',
+                    'email' => $normalizedEmail ?? "{$facebookId}@facebook.local",
+                    'facebook_id' => $facebookId,
+                    'avatar' => $facebookUser->getAvatar(),
+                    'role' => 'customer',
+                ]);
+            } else {
 
-
-         } else {
-
-         $updates = [
+                $updates = [
                     'name' => $facebookUser->getName() ?: $user->name,
                     'facebook_id' => $facebookId,
                 ];
@@ -207,19 +209,16 @@ class AuthController extends Controller
                 }
 
                 $user->update($updates);
+            }
 
-         }
+            $token = $user->createToken('facebook_auth')->plainTextToken;
 
-        $token = $user->createToken('facebook_auth')->plainTextToken;
+            return redirect()->away("{$frontendUrl}/callback?token=" . urlencode($token));
+        } catch (Exception $e) {
 
-        return redirect()->away("{$frontendUrl}/callback?token=" . urlencode($token));
+            report($e);
 
-    }catch(Exception $e){
-
-    report($e);
-
-    return redirect()->away("{$frontendUrl}/login?error=" . urlencode('Facebook sign-in failed. Please try again.'));
-
-    }
+            return redirect()->away("{$frontendUrl}/login?error=" . urlencode('Facebook sign-in failed. Please try again.'));
+        }
     }
 }

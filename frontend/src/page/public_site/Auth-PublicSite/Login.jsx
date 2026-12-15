@@ -150,7 +150,7 @@ const Login = () => {
               </button>
             </div>
 
-            {/* Divider */}
+
             <div className="relative flex items-center justify-center mb-6">
               <div className="w-full border-t border-slate-200" />
               <span className="bg-white px-3 text-[11px] tracking-[0.14em] uppercase text-slate-400 whitespace-nowrap">
