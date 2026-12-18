@@ -53,7 +53,11 @@ const Login = () => {
         password: form.password,
       });
 
-      navigate(redirectTo, { replace: true });
+      const role = String(res.user?.role ?? "").toLowerCase();
+
+      navigate(role === "admin" ? "/admin/dashboard" : redirectTo, {
+        replace: true,
+      });
     } catch (err) {
       if (err.response?.data?.message) {
         setError(err.response.data.message);

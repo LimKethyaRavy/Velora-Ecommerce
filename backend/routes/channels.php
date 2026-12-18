@@ -16,3 +16,14 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
+
+
+Broadcast::channel('admin.orders', function ($user) {
+
+    logger('Broadcast authenticated user:', [
+        'id' => $user->id,
+        'role' => $user->role,
+    ]);
+
+    return $user->role === 'admin';
+});

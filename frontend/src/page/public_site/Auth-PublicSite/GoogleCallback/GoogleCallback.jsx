@@ -22,9 +22,12 @@ const GoogleCallback = () => {
 
     const completeGooglelogin = async () => {
       try {
-        await loginPublicWithToken(token);
+        const user = await loginPublicWithToken(token);
+        const role = String(user?.role ?? "").toLowerCase();
 
-        navigate("/home", { replace: true });
+        navigate(role === "admin" ? "/admin/dashboard" : "/home", {
+          replace: true,
+        });
       } catch (error) {
         setError(
           error.response?.data?.message ||

@@ -1,10 +1,22 @@
 import React, { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import AdminSideBar from '../components/admin-components/AdminSideBar'
 import AdminNavbar from '../components/admin-components/AdminNavbar'
+import { useAuth } from '../feature/context/AuthContext'
 
 const AdminLayout = () => {
   const [isOpen, setIsOpen] = useState(false)
+  const location = useLocation()
+  const { adminToken, adminUser } = useAuth()
+  const role = String(adminUser?.role ?? '').toLowerCase()
+
+  if (!adminToken) {
+    return <Navigate to="/admin/login" state={{ from: location }} replace />
+  }
+
+  if (role !== 'admin') {
+    return <Navigate to="/home" replace />
+  }
 
   return (
     <div className='flex min-h-dvh bg-gray-50 font-sans'>

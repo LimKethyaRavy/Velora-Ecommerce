@@ -79,11 +79,27 @@ class AuthController extends Controller
         try {
             $user = User::where('email', strtolower($credentials['email']))->first();
 
-            if (! $user || ! $user->password || ! Hash::check($credentials['password'], $user->password)) {
+            if (! $user || ! $user->password) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Incorrect email or password',
                 ], 401);
+            }
+
+            $passwordMatches = str_starts_with($user->password, '$')
+                ? Hash::check($credentials['password'], $user->password)
+                : hash_equals($user->password, $credentials['password']);
+
+            if (! $passwordMatches) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Incorrect email or password',
+                ], 401);
+            }
+
+            if (! str_starts_with($user->password, '$')) {
+                $user->password = Hash::make($credentials['password']);
+                $user->save();
             }
 
             $user->tokens()->delete();

@@ -34,23 +34,46 @@ const AuthProvider = ({ children }) => {
 
   const login = async (credential) => {
     const data = await loginAdmin(credential);
+    const role = String(data.user?.role ?? "").toLowerCase();
+
+    if (role !== "admin") {
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("admin_user");
+      setAdminToken(null);
+      setAdminUser(null);
+
+      throw new Error("This account does not have admin access.");
+    }
 
     localStorage.setItem("admin_token", data.token);
     localStorage.setItem("admin_user", JSON.stringify(data.user));
 
-    setToken(data.token);
-    setUser(data.user);
+    setAdminToken(data.token);
+    setAdminUser(data.user);
 
     return data;
   };
 
   const loginPublic = async (credentials) => {
     const data = await authService.login(credentials);
+    const role = String(data.user?.role ?? "").toLowerCase();
 
     localStorage.setItem("public_token", data.token);
     localStorage.setItem("public_user", JSON.stringify(data.user));
     localStorage.setItem("auth_token", data.token);
     localStorage.setItem("facebook_auth", data.token);
+
+    if (role === "admin") {
+      localStorage.setItem("admin_token", data.token);
+      localStorage.setItem("admin_user", JSON.stringify(data.user));
+      setAdminToken(data.token);
+      setAdminUser(data.user);
+    } else {
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("admin_user");
+      setAdminToken(null);
+      setAdminUser(null);
+    }
 
     setToken(data.token);
     setUser(data.user);
@@ -79,9 +102,22 @@ const AuthProvider = ({ children }) => {
 
     const userData = await authService.getCurrentuser(oauthtoekn);
     const resolvedUser = userData.user || userData;
+    const role = String(resolvedUser?.role ?? "").toLowerCase();
 
     localStorage.setItem("public_user", JSON.stringify(resolvedUser));
     setUser(resolvedUser);
+
+    if (role === "admin") {
+      localStorage.setItem("admin_token", oauthtoekn);
+      localStorage.setItem("admin_user", JSON.stringify(resolvedUser));
+      setAdminToken(oauthtoekn);
+      setAdminUser(resolvedUser);
+    } else {
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("admin_user");
+      setAdminToken(null);
+      setAdminUser(null);
+    }
 
     return resolvedUser;
   };

@@ -38,7 +38,9 @@ const LoginScreen = () => {
       navigate("/admin/dashboard", { replace: true });
     } catch (error) {
       setMessage(
-        error.response?.data?.message || "Login failed Please Try agiagn",
+        error.response?.data?.message ||
+          error.message ||
+          "Login failed. Please try again.",
       );
     } finally {
       setLoading(false);
