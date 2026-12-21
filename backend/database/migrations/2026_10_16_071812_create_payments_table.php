@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('md5')->nullable();
             $table->text('qr_string')->nullable();
             $table->text('bakong_txn_hash')->nullable();
-            $table->string('collected_by')->nullable();
+            $table->string('collected_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('paid_at')->nullable();
             $table->timestamps();
         });

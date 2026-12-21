@@ -16,6 +16,11 @@ class Orders extends Model
         'status',
         'payment_status',
         'shipping_address',
+        'delivery_fee'
+    ];
+
+    protected $casts = [
+        'shipping_address' => 'array',
     ];
 
     public function user(){

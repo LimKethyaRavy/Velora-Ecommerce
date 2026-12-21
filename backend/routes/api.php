@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductImageController;
 use App\Http\Controllers\Api\ProductVariantController;
@@ -98,4 +99,11 @@ Route::prefix('image')->group(function() {
     Route::delete('/delete/{id}', [ProductImageController::class, 'destroy']);
     
 
+});
+
+
+Route::middleware('auth:sanctum')->prefix('orders')->group(function() {
+
+Route::get('/', [OrderController::class, 'index']);
+Route::post('/create', [OrderController::class, 'store']);
 });

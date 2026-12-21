@@ -9,6 +9,8 @@ class Order_Items extends Model
 {
     use HasFactory;
 
+    protected $table = 'order_items';
+    
     protected $fillable = [
 
         'order_id',

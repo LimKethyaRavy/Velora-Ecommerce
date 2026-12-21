@@ -35,7 +35,7 @@ class OrderController extends Controller
             ->findOrFail($id);
 
         return response()->json([
-            'data' => $order,                                                                                        
+            'data' => $order,
         ]);
     }
 
@@ -43,8 +43,23 @@ class OrderController extends Controller
     {
         $validated = $request->validate([
             'shipping_address' => ['required', 'array'],
+
+            'shipping_address.full_name' => ['required', 'string', 'max:255'],
+            'shipping_address.email' => ['required', 'email', 'max:255'],
+            'shipping_address.phone_number' => ['required', 'string', 'max:30'],
+            'shipping_address.province' => ['required', 'string', 'max:100'],
+            'shipping_address.district' => ['required', 'string', 'max:100'],
+            'shipping_address.address' => ['required', 'string', 'max:500'],
+            'shipping_address.delivery_note' => ['nullable', 'string', 'max:500'],
+
+            'payment_method' => ['required', 'in:bakong,cash_on_delivery'],
+
             'items' => ['required', 'array', 'min:1'],
-            'items.*.product_variant_id' => ['required', 'integer', 'exists:product_variants,id'],
+            'items.*.product_variant_id' => [
+                'required',
+                'integer',
+                'exists:product_variants,id',
+            ],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -64,13 +79,14 @@ class OrderController extends Controller
             foreach ($requestedQuantities as $variantId => $quantity) {
                 $variant = Product_Variant::lockForUpdate()->findOrFail($variantId);
 
-                if ($variant->stock < $quantity) {
+                if ($variant->stock_quantity < $quantity) {
                     throw ValidationException::withMessages([
-                        'items' => ["Insufficient stock for variant #{$variant->id} ({$variant->stock} available)."],
+                        'items' => ["Insufficient stock for variant #{$variant->id} ({$variant->stock_quantity} available)."],
                     ]);
                 }
 
                 $unitPrice = (float) $variant->price;
+
                 $totalAmount += $unitPrice * $quantity;
 
                 $lineItems[] = [
@@ -79,18 +95,26 @@ class OrderController extends Controller
                     'unit_price' => $unitPrice,
                 ];
 
-                $variant->decrement('stock', $quantity);
+                $variant->decrement('stock_quantity', $quantity);
             }
+
+            $subtotal = $totalAmount;
+
+            $deliveryFee = $subtotal >= 100 ? 0 : 2;
+
+            $totalAmount = $subtotal + $deliveryFee;
+
 
             $order = Orders::create([
                 'user_id' => $request->user()->id,
                 'total_amount' => $totalAmount,
+                'delivery_fee' => $deliveryFee,
                 'status' => 'pending',
-                'payment_status' => 'unpaid',
+                'payment_status' => 'pending',
                 'shipping_address' => $validated['shipping_address'],
             ]);
 
-  
+
 
             $order->orderItem()->createMany($lineItems);
 
@@ -125,7 +149,7 @@ class OrderController extends Controller
                 $variant = Product_Variant::lockForUpdate()->find($item->product_variant_id);
 
                 if ($variant) {
-                    $variant->increment('stock', $item->quantity);
+                    $variant->increment('stock_quantity', $item->quantity);
                 }
             }
 

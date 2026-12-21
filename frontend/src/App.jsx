@@ -33,6 +33,7 @@ import CategoryPage from "./page/public_site/Category-page/CategoryPage";
 import GoogleCallback from "./page/public_site/Auth-PublicSite/GoogleCallback/GoogleCallback";
 import FacebookCallBack from "./page/public_site/Auth-PublicSite/FacebookCallBack/FacebookCallBack";
 import UserProfile from "./page/User/UserProfile";
+import Checkout from "./page/public_site/checkout-page/Checkout";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -144,6 +145,8 @@ function App() {
 
           <Route path="wishlist" element={<WishlistPage />} />
         </Route>
+
+        <Route path="checkout" element={<Checkout/>} />
 
         <Route path="/admin/login" element={<LoginScreen />} />
 

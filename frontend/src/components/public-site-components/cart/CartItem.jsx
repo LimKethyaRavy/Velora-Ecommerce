@@ -2,7 +2,7 @@
 import React, { useContext } from "react";
 import { Link } from "react-router-dom";
 import CartContext from "../../../feature/context/CartContext";
-import { useAlert } from "../../../UI/AlertModel";
+import { useShopAlert } from "../../../UI/AlertModel";
 
 const CartItem = ({ item }) => {
 
@@ -10,24 +10,16 @@ const CartItem = ({ item }) => {
         updateQuantity,
         removeCartItem
     } = useContext(CartContext);
-    const alert = useAlert();
+    const shopAlert = useShopAlert();
 
     const handleRemove = async () => {
-        const confirmed = await alert.confirm({
-            title: "Remove this item?",
+        await shopAlert.removeItem({
+            itemName: `${item.name}${item.size ? ` - ${item.size}` : ""}${item.color ? ` / ${item.color}` : ""}`,
             message: "This item will be removed from your shopping bag.",
-            detail: `${item.name}${item.size ? ` - ${item.size}` : ""}${item.color ? ` / ${item.color}` : ""}`,
-            confirmText: "Remove",
-        });
-
-        if (!confirmed) return;
-
-        removeCartItem(item.variant_id);
-
-        await alert.success({
-            title: "Item removed",
-            message: `${item.name} was removed from your cart.`,
-            duration: 1800,
+            successMessage: `${item.name} was removed from your cart.`,
+            onConfirm: () => {
+                removeCartItem(item.variant_id);
+            },
         });
     };
 

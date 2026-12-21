@@ -19,7 +19,8 @@ class Payments extends Model
         'qr_string',
         'bakong_txn_hash',
         'collected_by',
-        'paid_at'
+        'paid_at',
+        'expires_at'
     ];
 
     public function order(){
