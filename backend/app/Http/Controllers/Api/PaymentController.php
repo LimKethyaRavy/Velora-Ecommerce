@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payments;
+use App\Models\Orders;
 use App\Services\KhqrService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,16 +22,53 @@ class PaymentController extends Controller
     public function generatePayment(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'order_id'           => 'required|exists:orders,id',
-            'amount'             => 'required|numeric|min:0.01',
-            'currency'           => 'nullable|string|in:USD,KHR',
-            'expiration_minutes' => 'nullable|integer|min:1|max:60',
+            'order_id' => ['required', 'integer', 'exists:orders,id'],
+            // 'amount'             => 'required|numeric|min:0.01',
+            // 'currency'           => 'nullable|string|in:USD,KHR',
+            // 'expiration_minutes' => 'nullable|integer|min:1|max:60',
         ]);
 
-        $referenceNo       = 'ORD-' . $validated['order_id'];
-        $currency          = $validated['currency'] ?? 'USD';
-        $expirationMinutes = $validated['expiration_minutes'] ?? 10;
-        $formattedAmount   = number_format((float) $validated['amount'], 2, '.', '');
+        $order = Orders::where('user_id', $request->user()->id)
+            ->findOrFail($validated['order_id']);
+
+        if (
+            $order->payment_status === 'paid' ||
+            $order->status === 'cancelled'
+        ) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'This order cannot be paid.',
+            ], 409);
+        }
+
+        $referenceNo = 'ORD-' . $order->id;
+
+        $amount = (float) $order->total_amount;
+
+        $currency = 'USD';
+
+        $expirationMinutes = 10;
+
+        $formattedAmount = number_format($amount, 2, '.', '');
+
+        // ===================Prevent Generate anther qr while anther one still active================
+        $existingPayment = Payments::where('order_id', $order->id)
+            ->where('payment_method', 'bakong_khqr')
+            ->where('payment_status', 'pending')
+            ->where('expires_at', '>', now())
+            ->latest()
+            ->first();
+
+        if ($existingPayment) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Existing payment QR found.',
+                'payment_id' => $existingPayment->id,
+                'qr_string' => $existingPayment->qr_string,
+                'md5' => $existingPayment->md5,
+                'expires_at' => $existingPayment->expires_at,
+            ]);
+        }
 
         // Generate QR code via KhqrService
         $qrResult = $this->khqrService->generateQr(
@@ -49,8 +87,8 @@ class PaymentController extends Controller
 
         // Save payment record matching your Payments $fillable columns
         $payment = Payments::create([
-            'order_id'       => $validated['order_id'],
-            'amount'         => $validated['amount'],
+            'order_id'       => $order->id,
+            'amount'         => $amount,
             'currency'       => $currency,
             'payment_method' => 'bakong_khqr',
             'payment_status' => 'pending',
@@ -71,68 +109,112 @@ class PaymentController extends Controller
 
     public function verifyPayment(string $paymentId): JsonResponse
     {
-        $payment = Payments::with('order')->findOrFail($paymentId);
+        // 1. Find payment belonging to authenticated customer
+        $payment = Payments::whereHas('order', function ($query) {
+            $query->where('user_id', auth()->id());
+        })
+            ->with('order')
+            ->findOrFail($paymentId);
 
-        // 1. Check if already completed
-        if (in_array($payment->payment_status, ['paid', 'completed'])) {
+        // 2. Ensure this is a Bakong payment
+        if ($payment->payment_method !== 'bakong_khqr') {
             return response()->json([
-                'status'  => 'success',
-                'paid'    => true,
+                'status' => 'error',
+                'message' => 'This payment is not a Bakong payment.',
+            ], 400);
+        }
+
+        // 3. Already paid? Return success
+        if ($payment->payment_status === 'paid') {
+            return response()->json([
+                'status' => 'success',
+                'paid' => true,
                 'message' => 'Payment already completed.',
             ]);
         }
 
-        // 2. Check if expired (10 minutes from creation since expires_at isn't in $fillable)
-        if ($payment->created_at && $payment->created_at->addMinutes(10)->isPast()) {
-            if ($payment->payment_status !== 'expired') {
-                $payment->update(['payment_status' => 'expired']);
-            }
-
-            return response()->json([
-                'status'  => 'expired',
-                'paid'    => false,
-                'message' => 'QR code has expired. Please generate a new payment QR.',
-            ], 410);
-        }
-
-        // 3. Ensure Bakong MD5 hash exists
+        // 4. Check MD5
         if (!$payment->md5) {
             return response()->json([
-                'status'  => 'error',
-                'message' => 'No Bakong MD5 hash associated with this payment.',
+                'status' => 'error',
+                'message' => 'Payment verification information is missing.',
             ], 400);
         }
 
-        // 4. Query Bakong Open API
-        $verification = $this->khqrService->verifyTransaction($payment->md5);
+        // 5. Verify with Bakong first
+        $verification = $this->khqrService->verifyTransaction(
+            $payment->md5
+        );
 
-        // 5. Update payment and order inside a DB transaction if confirmed
+        // API error is different from an unpaid transaction
+        if (!$verification['success']) {
+            return response()->json([
+                'status' => 'error',
+                'paid' => false,
+                'message' => 'Unable to verify payment. Please try again.',
+            ], 503);
+        }
+
+        // 6. If Bakong confirms payment
         if ($verification['paid']) {
+
             DB::transaction(function () use ($payment, $verification) {
-                $payment->update([
-                    'payment_status'  => 'paid',
-                    'bakong_txn_hash' => $verification['data']['hash'] ?? $verification['hash'] ?? null,
-                    'paid_at'         => now(),
+
+                $lockedPayment = Payments::whereKey($payment->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($lockedPayment->payment_status === 'paid') {
+                    return;
+                }
+
+                $lockedOrder = Orders::whereKey($lockedPayment->order_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($lockedOrder->status === 'cancelled') {
+                    throw new \RuntimeException(
+                        'Cannot complete payment for a cancelled order.'
+                    );
+                }
+
+                $lockedPayment->update([
+                    'payment_status' => 'paid',
+                    'bakong_txn_hash' =>
+                    $verification['data']['hash']
+                        ?? $verification['hash']
+                        ?? null,
+                    'paid_at' => now(),
                 ]);
 
-                if ($payment->order) {
-                    $payment->order->update([
-                        'payment_status' => 'paid',
-                        'status'         => 'confirmed',
-                    ]);
-                }
+                $lockedOrder->update([
+                    'payment_status' => 'paid',
+                ]);
             });
 
             return response()->json([
-                'status'  => 'success',
-                'paid'    => true,
+                'status' => 'success',
+                'paid' => true,
                 'message' => 'Payment verified successfully.',
             ]);
         }
 
+        // 7. Bakong says unpaid; now check expiry
+        if (
+            $payment->expires_at &&
+            $payment->expires_at->isPast()
+        ) {
+            return response()->json([
+                'status' => 'expired',
+                'paid' => false,
+                'message' => 'QR code has expired. Please generate a new payment QR.',
+            ], 410);
+        }
+
+        // 8. Still waiting for payment 
         return response()->json([
-            'status'  => 'pending',
-            'paid'    => false,
+            'status' => 'pending',
+            'paid' => false,
             'message' => 'Payment not completed yet.',
         ]);
     }

@@ -27,6 +27,85 @@ class KhqrService
     /**
      * Generate a dynamic KHQR with an optional expiration time (in minutes).
      */
+    // public function generateQr(
+    //     string $billNumber,
+    //     float $amount,
+    //     string $currency = 'USD',
+    //     int $expirationMinutes = 10
+    // ): array {
+    //     try {
+    //         $isKhr = strtoupper($currency) === 'KHR';
+
+    //         $currencyType = $isKhr
+    //             ? KHQRData::CURRENCY_KHR
+    //             : KHQRData::CURRENCY_USD;
+
+    //         $formattedAmount = $isKhr ? round($amount) : round($amount, 2);
+
+    //         $expirationMs = (int) round(microtime(true) * 1000) + ($expirationMinutes * 60 * 1000);
+    //         $expirationTimestamp = (string) $expirationMs;
+
+    //         $isMerchant = str_contains($this->accountId, '@bkmc') || str_contains($this->accountId, '@abam');
+
+    //         if ($isMerchant) {
+    //             $merchantInfo = new MerchantInfo(
+    //                 bakongAccountID: $this->accountId,
+    //                 merchantName: $this->merchantName,
+    //                 merchantCity: $this->merchantCity,
+    //                 merchantID: $this->accountId,
+    //                 acquiringBank: 'Bakong',
+    //                 currency: $currencyType,
+    //                 amount: $formattedAmount,
+    //                 billNumber: $billNumber,
+    //                 mobileNumber: '',
+
+    //             );
+    //         } else {
+    //             $individualInfo = new IndividualInfo(
+    //                 bakongAccountID: $this->accountId,
+    //                 merchantName: $this->merchantName,
+    //                 merchantCity: $this->merchantCity,
+    //                 currency: $currencyType,
+    //                 amount: $formattedAmount,
+    //                 billNumber: $billNumber,
+    //                 storeLabel: null,
+
+    //             );
+    //         }
+
+    //         $bakongKhqr = new BakongKHQR($this->apiToken);
+
+    //         $response = $isMerchant
+    //             ? $bakongKhqr->generateMerchant($merchantInfo)
+    //             : $bakongKhqr->generateIndividual($individualInfo);
+
+    //         $qrData = $response->data['qr'] ?? null;
+    //         $md5    = $response->data['md5'] ?? null;
+
+    //         if (!$qrData || !$md5) {
+    //             return [
+    //                 'success' => false,
+    //                 'error'   => $response->status['message'] ?? 'SDK returned invalid or empty QR payload.',
+    //             ];
+    //         }
+
+    //         return [
+    //             'success'    => true,
+    //             'qr_code'    => $qrData,
+    //             'md5'        => $md5,
+    //             'deeplink'   => 'https://bakong.page.link/pay?qr=' . urlencode($qrData),
+    //             'expires_at' => now()->addMinutes($expirationMinutes)->toIso8601String(),
+    //         ];
+    //     } catch (Exception $e) {
+    //         Log::error('Bakong Generate QR Exception: ' . $e->getMessage());
+
+    //         return [
+    //             'success' => false,
+    //             'error'   => $e->getMessage(),
+    //         ];
+    //     }
+    // }
+
     public function generateQr(
         string $billNumber,
         float $amount,
@@ -34,19 +113,43 @@ class KhqrService
         int $expirationMinutes = 10
     ): array {
         try {
-            $isKhr = strtoupper($currency) === 'KHR';
+
+            // 1. Validate configuration
+            if (empty($this->accountId) || empty($this->apiToken)) {
+                throw new Exception('Bakong configuration is incomplete.');
+            }
+
+            // 2. Validate input
+            if ($amount <= 0) {
+                throw new Exception('Invalid payment amount.');
+            }
+
+            $currency = strtoupper($currency);
+
+            if (!in_array($currency, ['USD', 'KHR'], true)) {
+                throw new Exception('Unsupported currency.');
+            }
+
+            if ($expirationMinutes < 1 || $expirationMinutes > 60) {
+                throw new Exception('Invalid expiration time.');
+            }
+
+            // 3. Currency configuration
+            $isKhr = $currency === 'KHR';
 
             $currencyType = $isKhr
                 ? KHQRData::CURRENCY_KHR
                 : KHQRData::CURRENCY_USD;
 
-            $formattedAmount = $isKhr ? round($amount) : round($amount, 2);
+            $formattedAmount = $isKhr
+                ? round($amount)
+                : round($amount, 2);
 
-            $expirationMs = (int) round(microtime(true) * 1000) + ($expirationMinutes * 60 * 1000);
-            $expirationTimestamp = (string) $expirationMs;
+            // 4. Detect account type
+            $isMerchant = str_contains($this->accountId, '@bkmc')
+                || str_contains($this->accountId, '@abam');
 
-            $isMerchant = str_contains($this->accountId, '@bkmc') || str_contains($this->accountId, '@abam');
-
+            // 5. Build KHQR information
             if ($isMerchant) {
                 $merchantInfo = new MerchantInfo(
                     bakongAccountID: $this->accountId,
@@ -58,7 +161,6 @@ class KhqrService
                     amount: $formattedAmount,
                     billNumber: $billNumber,
                     mobileNumber: '',
-                   
                 );
             } else {
                 $individualInfo = new IndividualInfo(
@@ -69,10 +171,10 @@ class KhqrService
                     amount: $formattedAmount,
                     billNumber: $billNumber,
                     storeLabel: null,
-                   
                 );
             }
 
+            // 6. Generate KHQR
             $bakongKhqr = new BakongKHQR($this->apiToken);
 
             $response = $isMerchant
@@ -80,28 +182,32 @@ class KhqrService
                 : $bakongKhqr->generateIndividual($individualInfo);
 
             $qrData = $response->data['qr'] ?? null;
-            $md5    = $response->data['md5'] ?? null;
+            $md5 = $response->data['md5'] ?? null;
 
             if (!$qrData || !$md5) {
                 return [
                     'success' => false,
-                    'error'   => $response->status['message'] ?? 'SDK returned invalid or empty QR payload.',
+                    'error' => 'SDK returned invalid QR data.',
                 ];
             }
 
+            // 7. Return generated payment data
             return [
-                'success'    => true,
-                'qr_code'    => $qrData,
-                'md5'        => $md5,
-                'deeplink'   => 'https://bakong.page.link/pay?qr=' . urlencode($qrData),
+                'success' => true,
+                'qr_code' => $qrData,
+                'md5' => $md5,
+                'deeplink' => 'https://bakong.page.link/pay?qr=' . urlencode($qrData),
                 'expires_at' => now()->addMinutes($expirationMinutes)->toIso8601String(),
             ];
         } catch (Exception $e) {
-            Log::error('Bakong Generate QR Exception: ' . $e->getMessage());
+
+            Log::error('Bakong Generate QR Exception', [
+                'message' => $e->getMessage(),
+            ]);
 
             return [
                 'success' => false,
-                'error'   => $e->getMessage(),
+                'error' => 'Unable to generate KHQR.',
             ];
         }
     }
@@ -114,42 +220,66 @@ class KhqrService
         if (!$this->apiToken) {
             return [
                 'success' => false,
-                'paid'    => false,
-                'status'  => 'PENDING',
-                'message' => 'Bakong API Token is missing in configuration.',
+                'paid' => false,
+                'status' => 'ERROR',
+                'message' => 'Bakong API Token is missing.',
+            ];
+        }
+
+        if (empty($md5Hash)) {
+            return [
+                'success' => false,
+                'paid' => false,
+                'status' => 'ERROR',
+                'message' => 'Invalid payment MD5 hash.',
             ];
         }
 
         try {
             $bakongKhqr = new BakongKHQR($this->apiToken);
-            $response   = $bakongKhqr->checkTransactionByMD5($md5Hash);
+
+            $response = $bakongKhqr->checkTransactionByMD5($md5Hash);
 
             $resArray = is_object($response)
                 ? json_decode(json_encode($response), true)
                 : (array) $response;
 
-            Log::info('Bakong Verify Response Raw:', $resArray);
+            if (!is_array($resArray)) {
+                throw new \RuntimeException('Invalid Bakong response format.');
+            }
 
-            $responseCode = $resArray['responseCode'] ?? $resArray['errorCode'] ?? null;
-            $dataPayload  = $resArray['data'] ?? null;
+            $responseCode = $resArray['responseCode']
+                ?? $resArray['errorCode']
+                ?? null;
 
-            $isPaid = ($responseCode === 0 || $responseCode === '0') && !empty($dataPayload);
+            $dataPayload = $resArray['data'] ?? null;
+
+        
+            $isPaid = (
+                ($responseCode === 0 || $responseCode === '0')
+                && !empty($dataPayload)
+            );
+
+            Log::info('Bakong transaction verification completed.', [
+                'response_code' => $responseCode,
+                'paid' => $isPaid,
+            ]);
 
             return [
-                'success' => true,
-                'paid'    => $isPaid,
-                'status'  => $isPaid ? 'SUCCESS' : 'PENDING',
-                'data'    => $dataPayload,
-                'raw'     => $resArray,
+                'success' => $responseCode !== null,
+                'paid' => $isPaid,
+                'status' => $isPaid ? 'SUCCESS' : 'PENDING',
+                'data' => $dataPayload,
             ];
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
+
             Log::error('Bakong Verify Exception: ' . $e->getMessage());
 
             return [
                 'success' => false,
-                'paid'    => false,
-                'status'  => 'PENDING',
-                'error'   => $e->getMessage(),
+                'paid' => false,
+                'status' => 'ERROR',
+                'message' => 'Unable to verify transaction.',
             ];
         }
     }
