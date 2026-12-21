@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductImageController;
 use App\Http\Controllers\Api\ProductVariantController;
@@ -29,7 +30,6 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
     return $request->user();
-
 });
 
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle']);
@@ -44,7 +44,7 @@ Route::get('/suppliers/all', [SupplierController::class, 'index'])->name('suppli
 
 Route::post('/suppliers/create', [SupplierController::class, 'store'])->name('suppliers.store');
 
-Route::put('/suppliers/{id}', [SupplierController:: class, 'update'])->name('suppliers.update');
+Route::put('/suppliers/{id}', [SupplierController::class, 'update'])->name('suppliers.update');
 
 Route::get('/suppliers/show/{id}', [SupplierController::class, 'show'])->name('suppliers.show');
 
@@ -53,12 +53,11 @@ Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy'])->name('
 
 Route::prefix('categories')->group(function () {
 
-    Route::get('/all' , [CategoryController::class, 'index']);
+    Route::get('/all', [CategoryController::class, 'index']);
     Route::post('/', [CategoryController::class, 'store']);
     Route::put('/{id}', [CategoryController::class, 'update']);
     Route::get('/{id}', [CategoryController::class, 'show']);
     Route::delete('/{id}', [CategoryController::class, 'destroy']);
-    
 });
 
 Route::prefix('product')->group(function () {
@@ -70,7 +69,7 @@ Route::prefix('product')->group(function () {
     Route::delete('/delete/{id}', [ProductController::class, 'destroy']);
 });
 
-Route::prefix('variant')->group(function() {
+Route::prefix('variant')->group(function () {
 
     Route::get('/', [ProductVariantController::class, 'index']);
 
@@ -81,12 +80,10 @@ Route::prefix('variant')->group(function() {
     Route::put('/update/{id}', [ProductVariantController::class, 'update']);
 
     Route::delete('/delete/{id}', [ProductVariantController::class, 'destroy']);
-
-
 });
 
 
-Route::prefix('image')->group(function() {
+Route::prefix('image')->group(function () {
 
     Route::get('/', [ProductImageController::class, 'index']);
 
@@ -97,13 +94,17 @@ Route::prefix('image')->group(function() {
     Route::put('/update/{id}', [ProductImageController::class, 'update']);
 
     Route::delete('/delete/{id}', [ProductImageController::class, 'destroy']);
-    
-
 });
 
 
-Route::middleware('auth:sanctum')->prefix('orders')->group(function() {
+Route::middleware('auth:sanctum')->prefix('orders')->group(function () {
 
-Route::get('/', [OrderController::class, 'index']);
-Route::post('/create', [OrderController::class, 'store']);
+    Route::get('/', [OrderController::class, 'index']);
+    Route::post('/create', [OrderController::class, 'store']);
+});
+
+Route::middleware('auth:sanctum')->prefix('paymentss/khqr')->group(function () {
+
+    Route::post('/generate', [PaymentController::class, 'generatePayments'])->name('generate.qr');
+    Route::get('/verify/{paymentId', [PaymentController::class, 'verifyPayment']);
 });

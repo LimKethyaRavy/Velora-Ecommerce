@@ -4,6 +4,7 @@ import CartContext from "@/feature/context/CartContext";
 import Navbar from "@/components/shared/Navbar";
 import { useAuth } from "@/feature/context/AuthContext";
 import { useShopAlert } from "@/UI/AlertModel";
+import { processOrder } from "@/service/Order";
 
 const inputClass =
   "w-full bg-white border border-gray-200 px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:border-black transition-colors";
@@ -50,11 +51,10 @@ const Section = ({ title, children }) => (
 const Checkout = () => {
   const { user, isAuthenticate } = useAuth();
   const shopAlert = useShopAlert();
-  const { cartItem, cartSubtotal, updateQuantity, removeCartItem } =
+  const { cartItem, cartSubtotal, updateQuantity, removeCartItem, cartClear } =
     useContext(CartContext);
 
   const [paymentMethod, setPaymentMethod] = useState("bakong");
-  const [showNotice, setShowNotice] = useState(false);
   const [shippingInfo, setShippingInfo] = useState({
     full_name: isAuthenticate ? user?.name || "" : "",
     email: isAuthenticate ? user?.email || "" : "",
@@ -65,6 +65,7 @@ const Checkout = () => {
     delivery_note: "",
   });
 
+  const [isSubmitting, setSubmitting] = useState(false);
   useEffect(() => {
     if (!isAuthenticate || !user) return;
 
@@ -83,7 +84,7 @@ const Checkout = () => {
     setShippingInfo((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handlePlaceOrder = (e) => {
+  const handlePlaceOrder = async (e) => {
     e.preventDefault();
 
     const requiredFields = [
@@ -157,7 +158,7 @@ const Checkout = () => {
     }
 
     const checkoutData = {
-      shipping: {
+      shipping_address: {
         full_name: shippingInfo.full_name.trim(),
         email: shippingInfo.email.trim(),
         phone_number: shippingInfo.phone_number.trim(),
@@ -169,14 +170,39 @@ const Checkout = () => {
 
       payment_method: paymentMethod,
 
+      
+
       items: cartItem.map((item) => ({
         product_variant_id: item.variant_id,
         quantity: item.quantity,
       })),
     };
 
-    console.log("Checkout data:", checkoutData);
-    setShowNotice(true);
+    try {
+      setSubmitting(true);
+
+      const response = await processOrder(checkoutData);
+      const order = response.data;
+
+      cartClear();
+      shopAlert.success({
+        title: "Order placed",
+        message: `Order #${order.id} was created successfully.`,
+      });
+    } catch (error) {
+      console.error("Order creation failed:", error);
+
+      const message =
+        error.response?.data?.message ||
+        "Unable to place your order. Please try again.";
+
+      shopAlert.error({
+        title: "Order not placed",
+        message,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleRemoveItem = (item) => {
@@ -395,19 +421,11 @@ const Checkout = () => {
             <button
               type="submit"
               form="checkout-form"
-              className="w-full mt-5 bg-black text-white py-3.5 text-sm hover:bg-gray-800 transition-colors"
+              disabled={isSubmitting}
+              className="w-full mt-5 bg-black text-white py-3.5 text-sm hover:bg-gray-800 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
-              PLACE ORDER
+              {isSubmitting ? "PLACING ORDER..." : "PLACE ORDER"}
             </button>
-
-            {showNotice && (
-              <p
-                role="status"
-                className="mt-3 text-xs text-center text-amber-800 bg-amber-50 p-3"
-              >
-                This is a UI preview. No order has been submitted yet.
-              </p>
-            )}
           </aside>
         </div>
       </main>

@@ -8,6 +8,7 @@ use KHQR\BakongKHQR;
 use KHQR\Helpers\KHQRData;
 use KHQR\Models\IndividualInfo;
 use KHQR\Models\MerchantInfo;
+use KHQR\Models\SourceInfo;
 
 class KhqrService
 {
@@ -254,7 +255,7 @@ class KhqrService
 
             $dataPayload = $resArray['data'] ?? null;
 
-        
+
             $isPaid = (
                 ($responseCode === 0 || $responseCode === '0')
                 && !empty($dataPayload)
@@ -280,6 +281,51 @@ class KhqrService
                 'paid' => false,
                 'status' => 'ERROR',
                 'message' => 'Unable to verify transaction.',
+            ];
+        }
+    }
+
+    public function generateDeepLink(string $qrString): array
+    {
+
+        try {
+
+            $scoureInfo = new SourceInfo(
+                appIconUrl: "../../public/VeloraLogo.png",
+                appName: "Velora-Fashion",
+                appDeepLinkCallback: "https://elevate-fruit-impure.ngrok-free.dev/payment/callback"
+            );
+
+            $response = BakongKHQR::generateDeepLink(
+                $qrString,
+                $scoureInfo
+            );
+
+            $resArray = is_object($response) ? json_decode(json_encode($response), true) : (array) $response;
+
+            $responseCode = $resArray['status']['code'] ?? null;
+
+            $shortLink = $resArray['data']['shortLink'] ?? null;
+
+            if ($responseCode !== 0 || $shortLink) {
+                return [
+                    'success' => false,
+                    'error' => 'Unable to generate Bakong Qr',
+                ];
+            }
+
+
+            return [
+                'success' => true,
+                'deeplink' => $shortLink,
+            ];
+        } catch (\Throwable $e) {
+
+            Log::error('Bakong Deeplink Error: ' . $e->getMessage());
+
+            return [
+                'success' => false,
+                'error' => 'Unable to generate payment deeplink.',
             ];
         }
     }

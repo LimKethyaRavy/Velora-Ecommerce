@@ -70,7 +70,7 @@ class PaymentController extends Controller
             ]);
         }
 
-        // Generate QR code via KhqrService
+    
         $qrResult = $this->khqrService->generateQr(
             billNumber: $referenceNo,
             amount: $formattedAmount,
@@ -85,7 +85,7 @@ class PaymentController extends Controller
             ], 400);
         }
 
-        // Save payment record matching your Payments $fillable columns
+      
         $payment = Payments::create([
             'order_id'       => $order->id,
             'amount'         => $amount,
@@ -109,14 +109,12 @@ class PaymentController extends Controller
 
     public function verifyPayment(string $paymentId): JsonResponse
     {
-        // 1. Find payment belonging to authenticated customer
         $payment = Payments::whereHas('order', function ($query) {
             $query->where('user_id', auth()->id());
         })
             ->with('order')
             ->findOrFail($paymentId);
 
-        // 2. Ensure this is a Bakong payment
         if ($payment->payment_method !== 'bakong_khqr') {
             return response()->json([
                 'status' => 'error',
@@ -124,7 +122,6 @@ class PaymentController extends Controller
             ], 400);
         }
 
-        // 3. Already paid? Return success
         if ($payment->payment_status === 'paid') {
             return response()->json([
                 'status' => 'success',
@@ -133,7 +130,7 @@ class PaymentController extends Controller
             ]);
         }
 
-        // 4. Check MD5
+      
         if (!$payment->md5) {
             return response()->json([
                 'status' => 'error',
@@ -141,12 +138,11 @@ class PaymentController extends Controller
             ], 400);
         }
 
-        // 5. Verify with Bakong first
+  
         $verification = $this->khqrService->verifyTransaction(
             $payment->md5
         );
 
-        // API error is different from an unpaid transaction
         if (!$verification['success']) {
             return response()->json([
                 'status' => 'error',
@@ -155,7 +151,7 @@ class PaymentController extends Controller
             ], 503);
         }
 
-        // 6. If Bakong confirms payment
+
         if ($verification['paid']) {
 
             DB::transaction(function () use ($payment, $verification) {
@@ -199,7 +195,7 @@ class PaymentController extends Controller
             ]);
         }
 
-        // 7. Bakong says unpaid; now check expiry
+
         if (
             $payment->expires_at &&
             $payment->expires_at->isPast()
@@ -211,7 +207,6 @@ class PaymentController extends Controller
             ], 410);
         }
 
-        // 8. Still waiting for payment 
         return response()->json([
             'status' => 'pending',
             'paid' => false,
