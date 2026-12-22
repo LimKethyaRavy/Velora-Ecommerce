@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import ProfileSidebar from "@/components/public-site-components/User-Profile-components/ProfileSidebar";
 import ProfileOverview from "@/components/public-site-components/User-Profile-components/ProfileOverview";
 import OrderHistory from "@/components/public-site-components/User-Profile-components/OrderHistory";
-import Order from "../admin/Order";
 const UserProfile = () => {
   const { user, isAuthenticate, logoutPublic } = useAuth();
   const naviagte = useNavigate();
@@ -46,10 +45,7 @@ const UserProfile = () => {
                 Personal Information
               </h1>
             )}
-            {activeSection === "orders" && ( 
-              <OrderHistory/>
-            
-            )}
+            {activeSection === "orders" && <OrderHistory />}
             {activeSection === "addresses" && (
               <h1 className="text-2xl font-semibold sm:text-3xl">
                 Address Book

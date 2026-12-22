@@ -23,6 +23,11 @@ class Payments extends Model
         'expires_at'
     ];
 
+    protected $casts = [
+        'paid_at' => 'datetime',
+        'expires_at' => 'datetime',
+    ];
+
     public function order(){
         return $this->belongsTo(Orders::class, 'order_id');
     }

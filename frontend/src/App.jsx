@@ -15,7 +15,7 @@ import Dashboard from "./page/admin/Dashboard";
 import ProductFeature from "./page/admin/products/ProductFeature";
 import Supplier from "./page/admin/Supplier";
 import Category from "./page/admin/category/Category";
-import Order from "./page/admin/Order";
+// import Order from "./page/admin/Order/Order";
 import ProductForm from "./components/admin-components/ProductForm";
 import { getCategory } from "./service/categoryService";
 import { getSupplier } from "./service/supplierService";
@@ -34,6 +34,7 @@ import GoogleCallback from "./page/public_site/Auth-PublicSite/GoogleCallback/Go
 import FacebookCallBack from "./page/public_site/Auth-PublicSite/FacebookCallBack/FacebookCallBack";
 import UserProfile from "./page/User/UserProfile";
 import Checkout from "./page/public_site/checkout-page/Checkout";
+import AdminOrder from "./page/admin/Order/AdminOrder";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -123,7 +124,7 @@ function App() {
           <Route path="/register" element={<Register />} />
 
           <Route path="/login" element={<Login />} />
-          <Route path="/profile" element={<UserProfile/>} />
+          <Route path="/profile" element={<UserProfile />} />
           <Route path="callback" element={<GoogleCallback />} />
           <Route path="callback" element={<FacebookCallBack />} />
           <Route index element={<Navigate to="/home" replace />} />
@@ -146,7 +147,7 @@ function App() {
           <Route path="wishlist" element={<WishlistPage />} />
         </Route>
 
-        <Route path="checkout" element={<Checkout/>} />
+        <Route path="checkout" element={<Checkout />} />
 
         <Route path="/admin/login" element={<LoginScreen />} />
 
@@ -167,7 +168,7 @@ function App() {
           <Route path="category" element={<Category />} />
           <Route path="category/create" element={<CategoryForm />} />
           <Route path="category/:id/edit" element={<CategoryForm />} />
-          <Route path="order" element={<Order />} />
+          <Route path="admin_order" element={<AdminOrder/> } />
         </Route>
       </Routes>
     </BrowserRouter>

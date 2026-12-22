@@ -38,7 +38,7 @@ const sidebarLinks = [
   },
   {
     name: "Orders",
-    path: "/admin/order",
+    path: "/admin/admin_order",
     icon: ShoppingBag,
     badge: { value: 12, tone: "yellow" },
   },

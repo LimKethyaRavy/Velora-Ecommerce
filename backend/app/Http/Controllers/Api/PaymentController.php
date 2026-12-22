@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Payments;
 use App\Models\Orders;
-use App\Services\KhqrService;
+use App\Service\KhqrService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,9 +45,9 @@ class PaymentController extends Controller
 
         $amount = (float) $order->total_amount;
 
-        $currency = 'USD';
+        $currency = 'usd';
 
-        $expirationMinutes = 10;
+        $expirationMinutes = 3;
 
         $formattedAmount = number_format($amount, 2, '.', '');
 
@@ -66,6 +66,7 @@ class PaymentController extends Controller
                 'payment_id' => $existingPayment->id,
                 'qr_string' => $existingPayment->qr_string,
                 'md5' => $existingPayment->md5,
+                'deeplink' => 'https://bakong.page.link/pay?qr=' . urlencode($existingPayment->qr_string),
                 'expires_at' => $existingPayment->expires_at,
             ]);
         }
@@ -94,6 +95,7 @@ class PaymentController extends Controller
             'payment_status' => 'pending',
             'md5'            => $qrResult['md5'],
             'qr_string'      => $qrResult['qr_code'],
+            'expires_at'     => $qrResult['expires_at'],
             'collected_by'   => $request->user()?->id,
         ]);
 

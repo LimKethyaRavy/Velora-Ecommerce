@@ -5,6 +5,11 @@ import Navbar from "@/components/shared/Navbar";
 import { useAuth } from "@/feature/context/AuthContext";
 import { useShopAlert } from "@/UI/AlertModel";
 import { processOrder } from "@/service/Order";
+import { QRCodeSVG } from "qrcode.react";
+import {
+    generatePayment,
+    verifyPayment,
+} from "@/service/PaymentService";
 
 const inputClass =
   "w-full bg-white border border-gray-200 px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:border-black transition-colors";
@@ -55,6 +60,82 @@ const Checkout = () => {
     useContext(CartContext);
 
   const [paymentMethod, setPaymentMethod] = useState("bakong");
+  const [isGeneratingPayment, setIsGeneratingPayment] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+
+  const [createdOrder, setCreatedOrder] = useState(null);
+  const [paymentData, setPaymentData] = useState(null);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentCountdown, setPaymentCountdown] = useState(0);
+
+  const [paymentComplete, setPaymentComplete] = useState(false);
+  const [paymentStatusMessage, setPaymentStatusMessage] = useState("");
+  const [checkoutError, setCheckoutError] = useState("");
+
+  const startBakongPayment = async (orderId) => {
+    try {
+      setIsGeneratingPayment(true);
+      setCheckoutError("");
+
+      const response = await generatePayment(orderId);
+
+      if (
+        response.status !== "success" ||
+        !response.payment_id ||
+        !response.qr_string
+      ) {
+        throw new Error("Unable to generate payment QR.");
+      }
+
+      setPaymentData(response);
+      setPaymentModalOpen(true);
+      setPaymentStatusMessage("");
+
+      console.log("Bakong payment generated:", response);
+    } catch (error) {
+      console.error("Payment generation failed:", error);
+
+      setCheckoutError(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to generate Bakong QR.",
+      );
+    } finally {
+      setIsGeneratingPayment(false);
+    }
+  };
+
+  const handleVerifyPayment = async () => {
+    if (!paymentData?.payment_id || isVerifying) return;
+
+    try {
+      setIsVerifying(true);
+      setPaymentStatusMessage("");
+
+      const response = await verifyPayment(paymentData.payment_id);
+
+      console.log("Payment verification:", response);
+
+      if (response.paid === true) {
+        setPaymentComplete(true);
+        setPaymentStatusMessage("Payment successful!");
+        cartClear();
+      } else {
+        setPaymentStatusMessage(
+          response.message || "Payment is still pending.",
+        );
+      }
+    } catch (error) {
+      console.error("Payment verification failed:", error);
+
+      setPaymentStatusMessage(
+        error.response?.data?.message ||
+          "Unable to verify payment. Please try again.",
+      );
+    } finally {
+      setIsVerifying(false);
+    }
+  };
   const [shippingInfo, setShippingInfo] = useState({
     full_name: isAuthenticate ? user?.name || "" : "",
     email: isAuthenticate ? user?.email || "" : "",
@@ -75,6 +156,48 @@ const Checkout = () => {
       email: prev.email || user.email || "",
     }));
   }, [user, isAuthenticate]);
+
+  useEffect(() => {
+    if (!paymentData?.expires_at) {
+      setPaymentCountdown(0);
+      return undefined;
+    }
+
+    const updateCountdown = () => {
+      const expiresAt = new Date(paymentData.expires_at).getTime();
+      const remainingSeconds = Math.max(
+        0,
+        Math.floor((expiresAt - Date.now()) / 1000),
+      );
+
+      setPaymentCountdown(remainingSeconds);
+    };
+
+    updateCountdown();
+    const intervalId = window.setInterval(updateCountdown, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [paymentData]);
+
+  useEffect(() => {
+    if (!paymentModalOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setPaymentModalOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [paymentModalOpen]);
 
   const deliveryFee = cartSubtotal >= 100 ? 0 : 2;
   const total = cartSubtotal + deliveryFee;
@@ -170,8 +293,6 @@ const Checkout = () => {
 
       payment_method: paymentMethod,
 
-      
-
       items: cartItem.map((item) => ({
         product_variant_id: item.variant_id,
         quantity: item.quantity,
@@ -184,7 +305,16 @@ const Checkout = () => {
       const response = await processOrder(checkoutData);
       const order = response.data;
 
-      cartClear();
+      setCreatedOrder(order);
+
+      console.log("Order created", order);
+
+      if (paymentMethod === "bakong") {
+        await startBakongPayment(order.id);
+      } else {
+        cartClear();
+      }
+
       shopAlert.success({
         title: "Order placed",
         message: `Order #${order.id} was created successfully.`,
@@ -222,7 +352,13 @@ const Checkout = () => {
     onChange: handleChange,
   });
 
-  if (cartItem.length === 0) {
+  const formatCountdown = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
+  };
+
+  if (cartItem.length === 0 && !paymentData && !paymentComplete) {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
@@ -428,7 +564,135 @@ const Checkout = () => {
             </button>
           </aside>
         </div>
+
       </main>
+
+      {paymentData && paymentModalOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          role="presentation"
+        >
+          <button
+            type="button"
+            aria-label="Close payment"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setPaymentModalOpen(false)}
+          />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bakong-payment-title"
+            className="relative w-full max-w-md bg-white px-6 py-6 sm:px-8 sm:py-8 shadow-2xl"
+          >
+            <button
+              type="button"
+              aria-label="Close payment modal"
+              className="absolute right-4 top-4 text-2xl leading-none text-gray-400 hover:text-black"
+              onClick={() => setPaymentModalOpen(false)}
+            >
+              ×
+            </button>
+
+            {paymentComplete ? (
+              <div className="py-8 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700">
+                  ✓
+                </div>
+                <h2 className="mt-5 text-2xl font-semibold">
+                  Thank you for your order!
+                </h2>
+                <p className="mt-2 text-sm text-gray-500">
+                  Order #{createdOrder?.id} has been paid successfully.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPaymentModalOpen(false)}
+                  className="mt-6 w-full bg-black py-3 text-sm text-white"
+                >
+                  DONE
+                </button>
+              </div>
+            ) : (
+              <>
+                <p className="text-xs tracking-widest text-gray-500">
+                  SECURE PAYMENT
+                </p>
+                <h2
+                  id="bakong-payment-title"
+                  className="mt-2 text-xl font-semibold"
+                >
+                  Complete Your Payment
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Order #{createdOrder?.id}
+                </p>
+
+                <div className="mt-4 flex justify-center bg-gray-50 p-4">
+                  <QRCodeSVG
+                    value={paymentData.qr_string}
+                    size={220}
+                    level="H"
+                  />
+                </div>
+
+                <div
+                  className={`mt-4 border px-4 py-3 text-center ${
+                    paymentCountdown === 0
+                      ? "border-red-200 bg-red-50"
+                      : "border-gray-200"
+                  }`}
+                >
+                  <p className="text-xs text-gray-500">
+                    {paymentCountdown === 0
+                      ? "QR code expired"
+                      : "QR code expires in"}
+                  </p>
+                  {paymentCountdown > 0 && (
+                    <p className="mt-1 text-2xl font-semibold tabular-nums text-red-600">
+                      {formatCountdown(paymentCountdown)}
+                    </p>
+                  )}
+                </div>
+
+                <p className="mt-4 text-center text-sm font-medium">
+                  Scan with a Bakong-supported banking app
+                </p>
+
+                {paymentData.deeplink && (
+                  <a
+                    href={paymentData.deeplink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block text-center mt-3 text-sm underline"
+                  >
+                    Open Bakong App
+                  </a>
+                )}
+
+                {paymentStatusMessage && (
+                  <p className="mt-3 text-center text-sm text-gray-600">
+                    {paymentStatusMessage}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  disabled={isVerifying || paymentCountdown === 0}
+                  onClick={handleVerifyPayment}
+                  className="mt-5 w-full bg-black py-3.5 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isVerifying
+                    ? "CHECKING PAYMENT..."
+                    : paymentCountdown === 0
+                      ? "QR CODE EXPIRED"
+                      : "I HAVE PAID"}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

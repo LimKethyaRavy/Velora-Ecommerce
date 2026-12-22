@@ -25,5 +25,5 @@ Broadcast::channel('admin.orders', function ($user) {
         'role' => $user->role,
     ]);
 
-    return $user->role === 'admin';
+    return strtolower((string) $user->role) === 'admin';
 });

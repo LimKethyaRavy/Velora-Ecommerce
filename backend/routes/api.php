@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminOrderController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
@@ -103,8 +104,31 @@ Route::middleware('auth:sanctum')->prefix('orders')->group(function () {
     Route::post('/create', [OrderController::class, 'store']);
 });
 
-Route::middleware('auth:sanctum')->prefix('paymentss/khqr')->group(function () {
+Route::middleware('auth:sanctum')->prefix('payments/khqr')->group(function () {
 
-    Route::post('/generate', [PaymentController::class, 'generatePayments'])->name('generate.qr');
-    Route::get('/verify/{paymentId', [PaymentController::class, 'verifyPayment']);
+    Route::post('/generate', [PaymentController::class, 'generatePayment'])->name('generate.qr');
+    Route::post('/payments/{paymentId}/verify', [PaymentController::class, 'verifyPayment']);
 });
+
+
+Route::middleware(['auth:sanctum'])
+    ->prefix('admin')
+    ->group(function () {
+
+        Route::get('/orders', [AdminOrderController::class, 'index']);
+
+        Route::get('/orders/statistics', [
+            AdminOrderController::class,
+            'statistics'
+        ]);
+
+        Route::get('/orders/{id}', [
+            AdminOrderController::class,
+            'show'
+        ]);
+
+        Route::patch('/orders/{id}/status', [
+            AdminOrderController::class,
+            'updateStatus'
+        ]);
+    });

@@ -28,6 +28,22 @@ const echo = new Echo({
   },
 });
 
+export const configureEchoAuth = (token) => {
+  const authorization = token ? `Bearer ${token}` : "";
+  const authOptions = echo.options?.auth ?? echo.connector?.pusher?.config?.auth;
+
+  if (authOptions?.headers) {
+    authOptions.headers.Authorization = authorization;
+  }
+
+  const pusherConfig = echo.connector?.pusher?.config;
+  if (pusherConfig) {
+    pusherConfig.auth = pusherConfig.auth ?? {};
+    pusherConfig.auth.headers = pusherConfig.auth.headers ?? {};
+    pusherConfig.auth.headers.Authorization = authorization;
+  }
+};
+
 echo.connector.pusher.connection.bind("connected", () => {
   console.log("Velora Reverb connected!");
 });
