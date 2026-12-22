@@ -10,6 +10,7 @@ import {
   Banknote,
   Users,
   SlidersHorizontal,
+  CircleUserRound,
   X,
 } from "lucide-react";
 
@@ -56,6 +57,11 @@ const sidebarLinks = [
     name: "Settings",
     path: "/admin/setting",
     icon: SlidersHorizontal,
+  },
+  {
+    name: "My Profile",
+    path: "/admin/profile",
+    icon: CircleUserRound,
   },
 ];
 

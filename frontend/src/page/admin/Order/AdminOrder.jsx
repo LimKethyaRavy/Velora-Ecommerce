@@ -166,7 +166,7 @@ const AdminOrders = () => {
 
   // View order details
   const handleViewOrder = (id) => {
-    navigate(`/admin/orders/${id}`);
+    navigate(`/admin/admin_order/${id}`);
   };
 
   // Manual refresh

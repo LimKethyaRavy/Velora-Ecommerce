@@ -9,6 +9,7 @@ import {
   User,
   LogOut,
   Package,
+  LayoutDashboard,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../feature/context/AuthContext";
@@ -39,6 +40,8 @@ const Navbar = () => {
   const closeMenu = () => {
     setMenuOpen(false);
   };
+
+  const isAdmin = String(user?.role ?? "").toLowerCase() === "admin";
 
   const handleLogout = async () => {
     setProfileOpen(false);
@@ -323,6 +326,17 @@ const Navbar = () => {
                         <Package size={14} />
                         <span>My Orders</span>
                       </Link>
+
+                      {isAdmin && (
+                        <Link
+                          to="/admin/dashboard"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#3b5570] hover:bg-[#f5f3f1] transition-colors"
+                        >
+                          <LayoutDashboard size={14} />
+                          <span>Admin Dashboard</span>
+                        </Link>
+                      )}
                     </div>
 
                     <div className="border-t border-gray-100 pt-1">
@@ -532,6 +546,17 @@ const Navbar = () => {
                       <Package size={15} />
                       <span>My Orders</span>
                     </Link>
+
+                    {isAdmin && (
+                      <Link
+                        to="/admin/dashboard"
+                        onClick={closeMenu}
+                        className="flex items-center gap-2 py-2 text-sm font-medium text-[#3b5570] hover:text-[#a58b73]"
+                      >
+                        <LayoutDashboard size={15} />
+                        <span>Admin Dashboard</span>
+                      </Link>
+                    )}
 
                     <button
                       type="button"

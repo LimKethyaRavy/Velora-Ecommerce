@@ -35,6 +35,8 @@ import FacebookCallBack from "./page/public_site/Auth-PublicSite/FacebookCallBac
 import UserProfile from "./page/User/UserProfile";
 import Checkout from "./page/public_site/checkout-page/Checkout";
 import AdminOrder from "./page/admin/Order/AdminOrder";
+import AdminOrderDetail from "./page/admin/Order/AdminOrderDetail";
+import AdminProfile from "./page/admin/AdminProfile/AdminProfile";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -156,6 +158,7 @@ function App() {
 
           <Route path="storefront" element={<HomePage />} />
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="profile" element={<AdminProfile />} />
           <Route path="products" element={<ProductFeature />} />
           <Route path="products/create" element={<ProductFormPage />} />
           <Route path="products/:id/edit" element={<ProductFormPage />} />
@@ -168,7 +171,9 @@ function App() {
           <Route path="category" element={<Category />} />
           <Route path="category/create" element={<CategoryForm />} />
           <Route path="category/:id/edit" element={<CategoryForm />} />
-          <Route path="admin_order" element={<AdminOrder/> } />
+          <Route path="admin_order" element={<AdminOrder />} />
+          <Route path="admin_order/:id" element={<AdminOrderDetail />} />
+          <Route path="orders/:id" element={<AdminOrderDetail />} />
         </Route>
       </Routes>
     </BrowserRouter>

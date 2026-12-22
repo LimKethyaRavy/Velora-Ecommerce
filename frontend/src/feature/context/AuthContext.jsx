@@ -87,9 +87,13 @@ const AuthProvider = ({ children }) => {
     localStorage.removeItem("public_user");
     localStorage.removeItem("user");
     localStorage.removeItem("oauth_token");
-       localStorage.removeItem("facebook_auth");
+    localStorage.removeItem("facebook_auth");
+    localStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_user");
     setToken(null);
     setUser(null);
+    setAdminToken(null);
+    setAdminUser(null);
   };
 
   const loginPublicWithToken = async (oauthtoekn) => {

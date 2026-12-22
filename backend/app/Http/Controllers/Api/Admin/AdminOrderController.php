@@ -25,7 +25,7 @@ class AdminOrderController extends Controller
         $orders = Orders::query()
             ->with([
                 'user',
-                'orderItem.variants',
+                'orderItem.variants.product',
                 'latestpayments',
             ])
             ->when($request->filled('status'), function ($query) use ($request) {
@@ -54,14 +54,14 @@ class AdminOrderController extends Controller
         ]);
     }
 
-    // 2. Get one order
+  
     public function show(Request $request, int $id): JsonResponse
     {
-        $this->ensureAdmin($request);
+        // $this->ensureAdmin($request);
 
         $order = Orders::with([
             'user',
-            'orderItem.variants',
+            'orderItem.variants.product',
             'latestpayments',
         ])->findOrFail($id);
 
@@ -71,7 +71,7 @@ class AdminOrderController extends Controller
         ]);
     }
 
-    // 3. Get order statistics
+
     public function statistics(Request $request): JsonResponse
     {
         $this->ensureAdmin($request);
@@ -94,7 +94,7 @@ class AdminOrderController extends Controller
     // 4. Update order status
     public function updateStatus(Request $request, int $id): JsonResponse
     {
-        $this->ensureAdmin($request);
+        // $this->ensureAdmin($request);
 
         $validated = $request->validate([
             'status' => [

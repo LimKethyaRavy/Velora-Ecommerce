@@ -92,7 +92,7 @@ const OrderTable = ({ orders, onView }) => {
                                         />
                                     </td>
 
-                                    {/* Order Status */}
+                                  
                                     <td className="px-5 py-4">
                                         <OrderStatusBadge
                                             status={order.status}
@@ -100,7 +100,7 @@ const OrderTable = ({ orders, onView }) => {
                                         />
                                     </td>
 
-                                    {/* Action */}
+                                 
                                     <td className="px-5 py-4">
                                         <button
                                             type="button"
