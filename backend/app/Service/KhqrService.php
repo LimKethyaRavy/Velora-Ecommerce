@@ -28,6 +28,85 @@ class KhqrService
     /**
      * Generate a dynamic KHQR with an optional expiration time (in minutes).
      */
+    // public function generateQr(
+    //     string $billNumber,
+    //     float $amount,
+    //     string $currency = 'USD',
+    //     int $expirationMinutes = 10
+    // ): array {
+    //     try {
+    //         $isKhr = strtoupper($currency) === 'KHR';
+
+    //         $currencyType = $isKhr
+    //             ? KHQRData::CURRENCY_KHR
+    //             : KHQRData::CURRENCY_USD;
+
+    //         $formattedAmount = $isKhr ? round($amount) : round($amount, 2);
+
+    //         $expirationMs = (int) round(microtime(true) * 1000) + ($expirationMinutes * 60 * 1000);
+    //         $expirationTimestamp = (string) $expirationMs;
+
+    //         $isMerchant = str_contains($this->accountId, '@bkmc') || str_contains($this->accountId, '@abam');
+
+    //         if ($isMerchant) {
+    //             $merchantInfo = new MerchantInfo(
+    //                 bakongAccountID: $this->accountId,
+    //                 merchantName: $this->merchantName,
+    //                 merchantCity: $this->merchantCity,
+    //                 merchantID: $this->accountId,
+    //                 acquiringBank: 'Bakong',
+    //                 currency: $currencyType,
+    //                 amount: $formattedAmount,
+    //                 billNumber: $billNumber,
+    //                 mobileNumber: '',
+
+    //             );
+    //         } else {
+    //             $individualInfo = new IndividualInfo(
+    //                 bakongAccountID: $this->accountId,
+    //                 merchantName: $this->merchantName,
+    //                 merchantCity: $this->merchantCity,
+    //                 currency: $currencyType,
+    //                 amount: $formattedAmount,
+    //                 billNumber: $billNumber,
+    //                 storeLabel: null,
+
+    //             );
+    //         }
+
+    //         $bakongKhqr = new BakongKHQR($this->apiToken);
+
+    //         $response = $isMerchant
+    //             ? $bakongKhqr->generateMerchant($merchantInfo)
+    //             : $bakongKhqr->generateIndividual($individualInfo);
+
+    //         $qrData = $response->data['qr'] ?? null;
+    //         $md5    = $response->data['md5'] ?? null;
+
+    //         if (!$qrData || !$md5) {
+    //             return [
+    //                 'success' => false,
+    //                 'error'   => $response->status['message'] ?? 'SDK returned invalid or empty QR payload.',
+    //             ];
+    //         }
+
+    //         return [
+    //             'success'    => true,
+    //             'qr_code'    => $qrData,
+    //             'md5'        => $md5,
+    //             'deeplink'   => 'https://bakong.page.link/pay?qr=' . urlencode($qrData),
+    //             'expires_at' => now()->addMinutes($expirationMinutes)->toIso8601String(),
+    //         ];
+    //     } catch (Exception $e) {
+    //         Log::error('Bakong Generate QR Exception: ' . $e->getMessage());
+
+    //         return [
+    //             'success' => false,
+    //             'error'   => $e->getMessage(),
+    //         ];
+    //     }
+    // }
+
     public function generateQr(
         string $billNumber,
         float $amount,
@@ -41,44 +120,45 @@ class KhqrService
                 ? KHQRData::CURRENCY_KHR
                 : KHQRData::CURRENCY_USD;
 
-            $formattedAmount = $isKhr ? round($amount) : round($amount, 2);
+            // KHR must be an integer, USD must be float with max 2 decimals
+            $formattedAmount = $isKhr ? (int) round($amount) : round($amount, 2);
 
-            $expirationMs = (int) round(microtime(true) * 1000) + ($expirationMinutes * 60 * 1000);
-            $expirationTimestamp = (string) $expirationMs;
+            // Sanitize lengths to strict KHQR limits
+            $safeMerchantName = substr(trim($this->merchantName), 0, 25);
+            $safeMerchantCity = substr(trim($this->merchantCity), 0, 15);
+            $safeBillNumber   = substr(preg_replace('/[^a-zA-Z0-9\-_]/', '', $billNumber), 0, 25);
 
-            $isMerchant = str_contains($this->accountId, '@bkmc') || str_contains($this->accountId, '@abam');
+            // Expiration timestamp in milliseconds (required for dynamic KHQR)
+            $expirationTimestamp = (string) ((int) round(microtime(true) * 1000) + ($expirationMinutes * 60 * 1000));
+
+            // Use config flag instead of guessing from account suffix
+            $isMerchant = (bool) config('services.bakong.is_merchant', false);
 
             if ($isMerchant) {
                 $merchantInfo = new MerchantInfo(
                     bakongAccountID: $this->accountId,
-                    merchantName: $this->merchantName,
-                    merchantCity: $this->merchantCity,
-                    merchantID: $this->accountId,
-                    acquiringBank: 'Bakong',
+                    merchantName: $safeMerchantName,
+                    merchantCity: $safeMerchantCity,
+                    merchantID: (string) config('services.bakong.merchant_id'), // Numeric ID from your bank, NOT accountId
+                    acquiringBank: (string) config('services.bakong.acquiring_bank', 'Bakong'),
                     currency: $currencyType,
                     amount: $formattedAmount,
-                    billNumber: $billNumber,
-                    mobileNumber: '',
-
+                    billNumber: $safeBillNumber,
+                    // expirationTimestamp: $expirationTimestamp
                 );
+                $response = BakongKHQR::generateMerchant($merchantInfo);
             } else {
                 $individualInfo = new IndividualInfo(
                     bakongAccountID: $this->accountId,
-                    merchantName: $this->merchantName,
-                    merchantCity: $this->merchantCity,
+                    merchantName: $safeMerchantName,
+                    merchantCity: $safeMerchantCity,
                     currency: $currencyType,
                     amount: $formattedAmount,
-                    billNumber: $billNumber,
-                    storeLabel: null,
-
+                    billNumber: $safeBillNumber,
+                    // expirationTimestamp: $expirationTimestamp
                 );
+                $response = BakongKHQR::generateIndividual($individualInfo);
             }
-
-            $bakongKhqr = new BakongKHQR($this->apiToken);
-
-            $response = $isMerchant
-                ? $bakongKhqr->generateMerchant($merchantInfo)
-                : $bakongKhqr->generateIndividual($individualInfo);
 
             $qrData = $response->data['qr'] ?? null;
             $md5    = $response->data['md5'] ?? null;
@@ -90,11 +170,18 @@ class KhqrService
                 ];
             }
 
+            // Verify CRC and EMVCo structure before returning
+            if (!BakongKHQR::verify($qrData)->isValid) {
+                return [
+                    'success' => false,
+                    'error'   => 'Generated KHQR failed CRC validation.',
+                ];
+            }
+
             return [
                 'success'    => true,
                 'qr_code'    => $qrData,
                 'md5'        => $md5,
-                'deeplink'   => 'https://bakong.page.link/pay?qr=' . urlencode($qrData),
                 'expires_at' => now()->addMinutes($expirationMinutes)->toIso8601String(),
             ];
         } catch (Exception $e) {

@@ -151,3 +151,9 @@ Route::get('/admin/dashboard/order-status', [
     AdminDashboardController::class,
     'orderStatus'
 ]);
+
+Route::get('/admin/dashboard/payment-methos', [AdminDashboardController::class, 'paymentMethod']);
+
+Route::get('/admin/dashboard/top-sellings', [AdminDashboardController::class, 'topProducts']);
+
+Route::get('/admin/dashboard/recent-order', [AdminDashboardController::class, 'recentOrder']);

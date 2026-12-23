@@ -11,7 +11,7 @@ import {
 } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { DotsRing } from "./components/dots-ring";
-import Dashboard from "./page/admin/Dashboard";
+import Dashboard from "./page/admin/Dashboard/Dashboard";
 import ProductFeature from "./page/admin/products/ProductFeature";
 import Supplier from "./page/admin/Suppliers/Supplier";
 import Category from "./page/admin/category/Category";
@@ -158,7 +158,7 @@ function App() {
           <Route index element={<Navigate to="/admin/login" replace />} />
 
           <Route path="storefront" element={<HomePage />} />
-          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="dashboard" element={<Dashboard/>} />
           <Route path="profile" element={<AdminProfile />} />
           <Route path="products" element={<ProductFeature />} />
           <Route path="products/create" element={<ProductFormPage />} />
@@ -176,6 +176,7 @@ function App() {
           <Route path="admin_order/:id" element={<AdminOrderDetail />} />
           <Route path="orders/:id" element={<AdminOrderDetail />} />
           <Route path="admin_payment" element={<AdminPayment />} />
+          
         </Route>
       </Routes>
     </BrowserRouter>
