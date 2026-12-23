@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\Admin\AdminOrderController;
+use App\Http\Controllers\Api\Admin\AdminPaymentController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
@@ -133,3 +135,19 @@ Route::middleware(['auth:sanctum'])
             'updateStatus'
         ]);
     });
+
+Route::prefix('admin/payments')->group(function () {
+    Route::get('/', [AdminPaymentController::class, 'index']);
+    Route::get('/statistics', [AdminPaymentController::class, 'statistics']);
+    Route::get('/{id}', [AdminPaymentController::class, 'show']);
+});
+
+Route::get('/admin/dashboard/statistics', [AdminDashboardController::class, 'statistics']);
+Route::get('/admin/dashboard/revenue', [
+    AdminDashboardController::class,
+    'revenue'
+]);
+Route::get('/admin/dashboard/order-status', [
+    AdminDashboardController::class,
+    'orderStatus'
+]);

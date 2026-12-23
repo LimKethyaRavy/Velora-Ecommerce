@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { DotsRing } from "./components/dots-ring";
 import Dashboard from "./page/admin/Dashboard";
 import ProductFeature from "./page/admin/products/ProductFeature";
-import Supplier from "./page/admin/Supplier";
+import Supplier from "./page/admin/Suppliers/Supplier";
 import Category from "./page/admin/category/Category";
 // import Order from "./page/admin/Order/Order";
 import ProductForm from "./components/admin-components/ProductForm";
@@ -37,6 +37,7 @@ import Checkout from "./page/public_site/checkout-page/Checkout";
 import AdminOrder from "./page/admin/Order/AdminOrder";
 import AdminOrderDetail from "./page/admin/Order/AdminOrderDetail";
 import AdminProfile from "./page/admin/AdminProfile/AdminProfile";
+import AdminPayment from "./page/admin/payments/AdminPayment";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -174,6 +175,7 @@ function App() {
           <Route path="admin_order" element={<AdminOrder />} />
           <Route path="admin_order/:id" element={<AdminOrderDetail />} />
           <Route path="orders/:id" element={<AdminOrderDetail />} />
+          <Route path="admin_payment" element={<AdminPayment />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -45,7 +45,7 @@ const sidebarLinks = [
   },
   {
     name: "Payments",
-    path: "/admin/payment",
+    path: "/admin/admin_payment",
     icon: Banknote,
   },
   {

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { useAlert } from "../../UI/AlertModel.jsx";
+import { useAlert } from "../../../UI/AlertModel.jsx";
 import {
   createSupplier,
   deleteSupplier,
   getSupplier,
   updateSupplier,
-} from "../../service/supplierService";
+} from "../../../service/supplierService.js";
 
 import {
   Plus,
@@ -25,7 +25,7 @@ import {
   Building2,
   User,
 } from "lucide-react";
-import { DotsRing } from "../../components/dots-ring";
+import { DotsRing } from "../../../components/dots-ring.jsx";
 
 const Supplier = () => {
   const alert = useAlert();
