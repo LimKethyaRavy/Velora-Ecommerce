@@ -81,19 +81,26 @@ const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const logoutPublic = () => {
-    localStorage.removeItem("public_token");
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("public_user");
-    localStorage.removeItem("user");
-    localStorage.removeItem("oauth_token");
-    localStorage.removeItem("facebook_auth");
-    localStorage.removeItem("admin_token");
-    localStorage.removeItem("admin_user");
-    setToken(null);
-    setUser(null);
-    setAdminToken(null);
-    setAdminUser(null);
+  const logoutPublic = async () => {
+    try {
+      await authService.logout();
+    } catch (error) {
+      console.error("Failed to revoke server session:", error);
+    } finally {
+      localStorage.removeItem("public_token");
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("public_user");
+      localStorage.removeItem("user");
+      localStorage.removeItem("oauth_token");
+      localStorage.removeItem("facebook_auth");
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("admin_user");
+      localStorage.removeItem("velora_admin_notification");
+      setToken(null);
+      setUser(null);
+      setAdminToken(null);
+      setAdminUser(null);
+    }
   };
 
   const loginPublicWithToken = async (oauthtoekn) => {

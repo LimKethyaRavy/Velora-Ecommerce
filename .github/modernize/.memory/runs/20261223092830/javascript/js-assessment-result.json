@@ -1,0 +1,119 @@
+{
+  "input_name": "JavaScript/TypeScript dependency updates",
+  "analysis_method": "npm-check-updates",
+  "status": "success",
+  "result": {
+    "finding": "17 dependency update(s) available",
+    "confidence": "high",
+    "evidence": [
+      "C:\\PROJECT\\Velora-Ecommerce\\.github\\modernize\\.memory\\runs\\20261223092830\\javascript\\js-assessment-report.md"
+    ],
+    "values": [
+      {
+        "category": "Updates",
+        "package": "@tailwindcss/vite",
+        "current": "^4.3.3",
+        "latest": "^4.3.5"
+      },
+      {
+        "category": "Updates",
+        "package": "@types/node",
+        "current": "^26.6.11",
+        "latest": "^26.6.12"
+      },
+      {
+        "category": "Updates",
+        "package": "laravel-echo",
+        "current": "^2.6.3",
+        "latest": "^2.6.4"
+      },
+      {
+        "category": "Updates",
+        "package": "react-router-dom",
+        "current": "^7.18.4",
+        "latest": "^7.18.8"
+      },
+      {
+        "category": "Updates",
+        "package": "sweetalert2",
+        "current": "^11.26.25",
+        "latest": "^11.26.28"
+      },
+      {
+        "category": "Updates",
+        "package": "tailwindcss",
+        "current": "^4.3.3",
+        "latest": "^4.3.5"
+      },
+      {
+        "category": "Updates",
+        "package": "@base-ui/react",
+        "current": "^1.9.0",
+        "latest": "^1.10.0"
+      },
+      {
+        "category": "Updates",
+        "package": "@types/react",
+        "current": "^19.2.18",
+        "latest": "^19.3.4"
+      },
+      {
+        "category": "Updates",
+        "package": "@types/react-dom",
+        "current": "^19.2.7",
+        "latest": "^19.3.0"
+      },
+      {
+        "category": "Updates",
+        "package": "@vitejs/plugin-react",
+        "current": "^6.1.1",
+        "latest": "^6.4.0"
+      },
+      {
+        "category": "Updates",
+        "package": "axios",
+        "current": "^1.20.0",
+        "latest": "^1.23.0"
+      },
+      {
+        "category": "Updates",
+        "package": "lucide-react",
+        "current": "^1.60.0",
+        "latest": "^1.95.0"
+      },
+      {
+        "category": "Updates",
+        "package": "oxlint",
+        "current": "^1.81.0",
+        "latest": "^1.99.0"
+      },
+      {
+        "category": "Updates",
+        "package": "react",
+        "current": "^19.2.8",
+        "latest": "^19.3.1"
+      },
+      {
+        "category": "Updates",
+        "package": "react-dom",
+        "current": "^19.2.8",
+        "latest": "^19.3.1"
+      },
+      {
+        "category": "Updates",
+        "package": "tw-animate-css",
+        "current": "^1.4.0",
+        "latest": "^1.5.0"
+      },
+      {
+        "category": "Updates",
+        "package": "vite",
+        "current": "^8.3.0",
+        "latest": "^8.4.5"
+      }
+    ]
+  },
+  "execution_time_seconds": 0,
+  "timestamp": "2026-12-23T02:29:03.118Z",
+  "run_id": "20261223092830"
+}

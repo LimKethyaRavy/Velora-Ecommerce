@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import AdminSideBar from '../components/admin-components/AdminSideBar'
 import AdminNavbar from '../components/admin-components/AdminNavbar'
 import { useAuth } from '../feature/context/AuthContext'
-
+import AdminNotificationProvider from '@/feature/context/AdminNotificationContext'
 const AdminLayout = () => {
   const [isOpen, setIsOpen] = useState(false)
   const location = useLocation()
@@ -19,6 +19,7 @@ const AdminLayout = () => {
   }
 
   return (
+    <AdminNotificationProvider>
     <div className='flex min-h-dvh bg-gray-50 font-sans'>
 
       <AdminSideBar isOpen={isOpen} setIsOpen={setIsOpen} />
@@ -40,6 +41,7 @@ const AdminLayout = () => {
         </main>
       </div>
     </div>
+    </AdminNotificationProvider>
   )
 }
 

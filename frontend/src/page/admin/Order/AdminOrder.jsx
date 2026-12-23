@@ -8,10 +8,12 @@ import OrderFilters from "@/components/admin-components/Order-Components/OrderFi
 import OrderTable from "@/components/admin-components/Order-Components/OrderTable";
 
 import { RefreshCw } from "lucide-react";
-import echo, { configureEchoAuth } from "@/service/echo/echo";
+import { useAdminNotifications } from "@/feature/context/AdminNotificationContext";
+import { DotsRing } from "@/components/dots-ring";
 
 const AdminOrders = () => {
   const navigate = useNavigate();
+  const { latestOrderEvent } = useAdminNotifications();
 
   // Order data
   const [orders, setOrders] = useState([]);
@@ -115,37 +117,14 @@ const AdminOrders = () => {
   }, []);
 
   // Reverb WebSocket listener
-  useEffect(() => {
-    console.log("Subscribing to admin.orders...");
+ useEffect(() => {
+  if (!latestOrderEvent) return;
 
-    const adminToken = localStorage.getItem("admin_token");
-    configureEchoAuth(adminToken);
+  console.log("New order detected. Refreshing order data...");
 
-    const channel = echo.private("admin.orders");
-
-    channel.subscribed(() => {
-      console.log("Successfully subscribed to admin.orders");
-    });
-
-    channel.listen(".order.created", (event) => {
-      console.log("New order received through Reverb:", event);
-
-      // Refresh order table
-      setRefreshKey((prev) => prev + 1);
-
-      // Refresh statistics
-      fetchStatistics();
-    });
-
-    channel.error((error) => {
-      console.error("Private channel subscription error:", error);
-    });
-
-    return () => {
-      echo.leave("admin.orders");
-      console.log("Left admin.orders channel");
-    };
-  }, []);
+  setRefreshKey((prev) => prev + 1);
+  fetchStatistics();
+}, [latestOrderEvent]);
 
   // Update filters
   const handleFiltersChange = (updater) => {
@@ -226,7 +205,9 @@ const AdminOrders = () => {
           </div>
         ) : loading ? (
           <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-gray-500">
-            Loading orders...
+            
+              <DotsRing/>
+            
           </div>
         ) : (
           <OrderTable orders={orders} onView={handleViewOrder} />

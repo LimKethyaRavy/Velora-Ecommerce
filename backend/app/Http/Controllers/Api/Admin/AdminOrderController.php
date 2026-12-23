@@ -11,12 +11,12 @@ use Illuminate\Validation\ValidationException;
 
 class AdminOrderController extends Controller
 {
-    // private function ensureAdmin(Request $request): void
-    // {
-    //     if (strtolower((string) $request->user()?->role) !== 'admin') {
-    //         abort(403, 'Administrator access required.');
-    //     }
-    // }
+    private function ensureAdmin(Request $request): void
+    {
+        if (strtolower((string) $request->user()?->role) !== 'admin') {
+            abort(403, 'Administrator access required.');
+        }
+    }
 
      public function index(Request $request): JsonResponse
     {

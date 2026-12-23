@@ -237,4 +237,28 @@ class AuthController extends Controller
             return redirect()->away("{$frontendUrl}/login?error=" . urlencode('Facebook sign-in failed. Please try again.'));
         }
     }
+
+    public function logout(Request $request)
+    {
+        try {
+            $token = $request->user()?->currentAccessToken();
+
+            if (! $token) {
+                return response()->json([
+                    'message' => 'Logout successfully',
+                ], 200);
+            }
+
+            $token->delete();
+
+            return response()->json([
+                'message' => "Logout successfully"
+            ], 200);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => "failed to logout",
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

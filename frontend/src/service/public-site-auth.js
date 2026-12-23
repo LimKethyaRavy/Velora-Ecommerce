@@ -32,6 +32,11 @@ export const authService = {
     return response.data;
   },
 
+  async logout() {
+    const response = await api.post("/logout");
+    return response.data;
+  },
+
   // ============For redirect to oauth service============
 
   redirectToSocialProvider(provider, redirectTo = "/") {
