@@ -32,5 +32,10 @@ class Payments extends Model
         return $this->belongsTo(Orders::class, 'order_id');
     }
 
+    public function collector()
+    {
+        return $this->belongsTo(User::class, 'collected_by');
+    }
+
     
 }

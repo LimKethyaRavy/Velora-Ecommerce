@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { getAdminPayments, getAdminPaymentDetails, getAdminPaymentStatistics } from "@/service/AdminPayment";
+import { DotsRing } from "@/components/dots-ring";
 
 const statusStyles = {
     paid: "bg-green-50 text-green-700",
@@ -177,7 +178,7 @@ const AdminPayment = () => {
                 })}
             </div>
 
-            {/* Payment table */}
+        
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
 
                 <div className="p-5 border-b border-gray-200">
@@ -274,7 +275,9 @@ const AdminPayment = () => {
                             {loading ? (
                                 <tr>
                                     <td colSpan="7" className="text-center py-12 text-gray-500">
-                                        Loading payments...
+                                        <div className="flex items-center justify-center">
+                                            <DotsRing className="size-9 text-slate-700" />
+                                        </div>
                                     </td>
                                 </tr>
                             ) : payments.length === 0 ? (
@@ -447,8 +450,8 @@ const AdminPayment = () => {
 
             {detailLoading && !selectedPayment && (
                 <div className="fixed inset-0 z-50 bg-black/20 flex items-center justify-center">
-                    <div className="bg-white rounded-lg px-6 py-4">
-                        Loading payment details...
+                    <div className="bg-white rounded-lg px-6 py-5">
+                        <DotsRing className="size-9 text-slate-700" />
                     </div>
                 </div>
             )}

@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+import { DotsRing } from "@/components/dots-ring";
 
 const OrderStatusManager = ({ status, onStatusChange, updating }) => {
   const [selectedStatus, setSelectedStatus] = useState(status);
@@ -54,7 +55,13 @@ const OrderStatusManager = ({ status, onStatusChange, updating }) => {
         disabled={updating || selectedStatus === status}
         className="w-full bg-black text-white rounded-lg py-2.5 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-800 transition"
       >
-        {updating ? "Updating..." : "Update Status"}
+        {updating ? (
+          <span className="flex items-center justify-center">
+            <DotsRing className="size-5 text-white" />
+          </span>
+        ) : (
+          "Update Status"
+        )}
       </button>
     </div>
   );

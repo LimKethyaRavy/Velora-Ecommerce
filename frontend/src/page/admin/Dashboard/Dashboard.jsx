@@ -7,8 +7,16 @@ import {
   Clock,
 } from "lucide-react";
 
-import { getStatistics } from "@/service/AdminDashboardSerice";
-
+import { getPaymentMethods, getStatistics } from "@/service/AdminDashboardSerice";
+import RevenueChart from "@/components/admin-components/Dashboard-components/RevenueChart";
+import OrderStatus from "@/components/admin-components/Order-Components/OrderStatus";
+import PaymentMethodChart from "@/components/admin-components/Dashboard-components/PaymentMethodChart";
+import TopSellingProducts from "@/components/admin-components/Dashboard-components/TopSellingProducts";
+import RecentOrder from "@/components/admin-components/Dashboard-components/RecentOrder";
+import { getRevenue } from "@/service/AdminDashboardSerice";
+import { getOrderStatus } from "@/service/AdminDashboardSerice";
+import { getTopProduct } from "@/service/AdminDashboardSerice";
+import { getRecentOrder } from "@/service/AdminDashboardSerice";
 
 const Dashboard = () => {
 
@@ -21,6 +29,58 @@ const Dashboard = () => {
 
 const [loading, setLoading] = useState(true);
 
+const [revenueData, setRevenue] = useState([]);
+
+
+
+useEffect(() => {
+  const fetchRevenue = async () => {
+
+    try{
+
+      const response = await getRevenue();
+
+    if(response.status === "success") {
+
+        setRevenue(response.data);
+
+      }
+
+    }catch(error){
+
+      console.log(error)
+
+    }
+  }
+
+  fetchRevenue();
+}, []);
+
+
+const [orderStatus, setOrderStatus] = useState([]);
+
+useEffect(() => {
+
+  const fetchOrderStatus = async () => {
+
+    try {
+
+      const response = await getOrderStatus();
+
+    if(response.status === "success") {
+      setOrderStatus(response.data)
+    }
+      
+    } catch (error) {
+
+      console.log(error)
+      
+    }
+    
+  }
+
+  fetchOrderStatus();
+}, [])
 useEffect(() => {
   const fetchstatistics = async () => {
 
@@ -44,11 +104,71 @@ useEffect(() => {
   fetchstatistics();
 }, []);
 
+
+const [paymentMethodData, setPaymentMethod] = useState([]);
+
+useEffect(() =>{
+
+  const fetchPayment = async () => {
+    try {
+      const response = await getPaymentMethods();
+
+      if(response.status === "success") {
+        setPaymentMethod(response.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch payment methods:", error);
+    }
+  }
+
+  fetchPayment();
+}, []);
+
+const [topProduct, setTopProduct] = useState([]);
+
+useEffect(() => {
+
+  const fetchTopProduct = async () => {
+    try {
+      const response = await getTopProduct();
+
+      if (response.status === "success") {
+        setTopProduct(response.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch top products:", error);
+    }
+  }
+
+  fetchTopProduct();
+}, []);
+
+const [recentOrder, setRecentOrder] = useState([]);
+
+useEffect(() => {
+
+  const fetchRecentOrder = async () => {
+
+    try {
+      const response = await getRecentOrder();
+
+      if (response.status === "success") {
+        setRecentOrder(response.data);
+      }
+      
+    } catch (error) {
+      console.log("Failed to fetch recent order", error);
+    }
+ 
+  }
+
+  fetchRecentOrder();
+}, []);
 const usdRevenue = statistics.revenue.find(
-  (item) => item.currency === "usd"
+  (item) => String(item.currency).toLowerCase() === "usd"
 )?.total || 0;
   return (
-    <div>
+   
       <div className="min-h-screen bg-gray-50 p-6 space-y-6">
       
         <div>
@@ -65,7 +185,9 @@ const usdRevenue = statistics.revenue.find(
               <p className="text-sm text-gray-500">Total Revenue</p>
               <TrendingUp className="text-gray-400" size={20} />
             </div>
-            
+            <h2 className="text-2xl font-bold mt-3">
+              {loading ? "..." : `$${Number(usdRevenue).toFixed(2)}`}
+            </h2>
             <p className="text-xs text-gray-400 mt-2">Confirmed payments</p>
           </div>
 
@@ -75,7 +197,7 @@ const usdRevenue = statistics.revenue.find(
               <ShoppingBag className="text-gray-400" size={20} />
             </div>
             <h2 className="text-2xl font-bold mt-3">
-              {loading ? "..." : `$${Number(usdRevenue).toFixed(2)}`}
+              {loading ? "..." : statistics.total_orders ?? 0}
             </h2>
             <p className="text-xs text-gray-400 mt-2">All orders</p>
           </div>
@@ -96,7 +218,9 @@ const usdRevenue = statistics.revenue.find(
               <p className="text-sm text-gray-500">Pending Orders</p>
               <Clock className="text-gray-400" size={20} />
             </div>
-            <h2 className="text-2xl font-bold mt-3"> {loading ? "..." : statistics.total_orders}</h2>
+            <h2 className="text-2xl font-bold mt-3">
+              {loading ? "..." : statistics.pending_orders ?? 0}
+            </h2>
             <p className="text-xs text-gray-400 mt-2">Awaiting processing</p>
           </div>
         </div>
@@ -104,51 +228,33 @@ const usdRevenue = statistics.revenue.find(
        
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
           <div className="xl:col-span-2 bg-white rounded-xl border p-6 min-h-80">
-            <h2 className="font-semibold text-gray-900">Revenue Overview</h2>
-            <p className="text-sm text-gray-400 mt-1">
-              Your store revenue performance
-            </p>
-            <div className="flex items-center justify-center h-56 text-gray-400 text-sm">
-              Revenue chart will appear here
-            </div>
+
+         
+                 <RevenueChart data={revenueData} />
           </div>
 
           <div className="bg-white rounded-xl border p-6 min-h-80">
-            <h2 className="font-semibold text-gray-900">Order Status</h2>
-            <div className="flex items-center justify-center h-56 text-gray-400 text-sm">
-              Order chart will appear here
-            </div>
+          
+            <OrderStatus data={orderStatus} />
           </div>
         </div>
 
         
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           <div className="bg-white rounded-xl border p-6 min-h-72">
-            <h2 className="font-semibold text-gray-900">Payment Methods</h2>
-            <div className="flex items-center justify-center h-52 text-gray-400 text-sm">
-              Payment chart will appear here
-            </div>
+            <PaymentMethodChart data={paymentMethodData} />
           </div>
 
           <div className="bg-white rounded-xl border p-6 min-h-72">
-            <h2 className="font-semibold text-gray-900">
-              Top Selling Products
-            </h2>
-            <div className="flex items-center justify-center h-52 text-gray-400 text-sm">
-              Product chart will appear here
-            </div>
+            <TopSellingProducts data={topProduct} />
           </div>
         </div>
 
        
-        <div className="bg-white rounded-xl border p-6">
-          <h2 className="font-semibold text-gray-900">Recent Orders</h2>
-          <div className="py-12 text-center text-sm text-gray-400">
-            Recent orders will appear here
-          </div>
+        <div className="w-full">
+          <RecentOrder data={recentOrder} />
         </div>
       </div>
-    </div>
   );
 };
 

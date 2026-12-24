@@ -23,6 +23,7 @@ const AdminOrders = () => {
 
   // Loading and error states
   const [loading, setLoading] = useState(true);
+  const [statisticsLoading, setStatisticsLoading] = useState(true);
   const [error, setError] = useState("");
 
   // Filters
@@ -103,11 +104,14 @@ const AdminOrders = () => {
 
   // Fetch statistics
   const fetchStatistics = async () => {
+    setStatisticsLoading(true);
     try {
       const response = await getAdminOrderStatistics();
       setStatistics(response);
     } catch (err) {
       console.error("Failed to fetch statistics:", err);
+    } finally {
+      setStatisticsLoading(false);
     }
   };
 
@@ -174,13 +178,17 @@ const AdminOrders = () => {
           disabled={loading}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
         >
-          <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+          {loading ? (
+            <DotsRing className="size-4 text-slate-700" />
+          ) : (
+            <RefreshCw size={16} />
+          )}
           Refresh
         </button>
       </div>
 
       {/* Statistics */}
-      <OrderStatus statistics={statistics} />
+      <OrderStatus statistics={statistics} loading={statisticsLoading} />
 
       {/* Filters */}
       <OrderFilters
@@ -204,10 +212,10 @@ const AdminOrders = () => {
             {error}
           </div>
         ) : loading ? (
-          <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-gray-500">
-            
-              <DotsRing/>
-            
+          <div className="bg-white border border-gray-200 rounded-xl p-10">
+            <div className="flex items-center justify-center">
+              <DotsRing className="size-9 text-slate-700" />
+            </div>
           </div>
         ) : (
           <OrderTable orders={orders} onView={handleViewOrder} />
