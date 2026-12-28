@@ -6,10 +6,8 @@ import { useAuth } from "@/feature/context/AuthContext";
 import { useShopAlert } from "@/UI/AlertModel";
 import { processOrder } from "@/service/Order";
 import { QRCodeSVG } from "qrcode.react";
-import {
-    generatePayment,
-    verifyPayment,
-} from "@/service/PaymentService";
+import { generatePayment, verifyPayment } from "@/service/PaymentService";
+import { useNavigate } from "react-router-dom";
 
 const inputClass =
   "w-full bg-white border border-gray-200 px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:border-black transition-colors";
@@ -72,6 +70,8 @@ const Checkout = () => {
   const [paymentStatusMessage, setPaymentStatusMessage] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
 
+  const navigate = useNavigate();
+
   const startBakongPayment = async (orderId) => {
     try {
       setIsGeneratingPayment(true);
@@ -120,6 +120,10 @@ const Checkout = () => {
         setPaymentComplete(true);
         setPaymentStatusMessage("Payment successful!");
         cartClear();
+
+        navigate(`/ordertracking/${createdOrder.id}`, {
+          state: { order: createdOrder },
+        });
       } else {
         setPaymentStatusMessage(
           response.message || "Payment is still pending.",
@@ -313,6 +317,9 @@ const Checkout = () => {
         await startBakongPayment(order.id);
       } else {
         cartClear();
+
+        navigate(`/ordertracking/${order.id}`, { state: { order } });
+        return;
       }
 
       shopAlert.success({
@@ -564,7 +571,6 @@ const Checkout = () => {
             </button>
           </aside>
         </div>
-
       </main>
 
       {paymentData && paymentModalOpen && (

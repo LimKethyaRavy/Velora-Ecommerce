@@ -11,8 +11,8 @@ class Payments extends Model
 
     protected $fillable = [
         'order_id',
-        'amount',
         'currency',
+        'amount',
         'payment_method',
         'payment_status',
         'md5',
@@ -37,5 +37,5 @@ class Payments extends Model
         return $this->belongsTo(User::class, 'collected_by');
     }
 
-    
+
 }

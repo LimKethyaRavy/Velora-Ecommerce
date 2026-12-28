@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-
+use App\Models\Payments;
 class OrderController extends Controller
 {
     public function index(Request $request): JsonResponse
@@ -52,7 +52,7 @@ class OrderController extends Controller
             'shipping_address.address' => ['required', 'string', 'max:500'],
             'shipping_address.delivery_note' => ['nullable', 'string', 'max:500'],
 
-            'payment_method' => ['required', 'in:bakong,cash_on_delivery'],
+            'payment_method' => ['required', 'in:bakong_khqr,cash_on_delivery'],
 
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_variant_id' => [
@@ -114,11 +114,15 @@ class OrderController extends Controller
                 'shipping_address' => $validated['shipping_address'],
             ]);
 
-
-
             $order->orderItem()->createMany($lineItems);
 
-
+            Payments::create([
+                'order_id' => $order->id,
+                'amount' => $totalAmount,
+                'currency' => 'usd',
+                'payment_method' => $validated['payment_method'],
+                'payment_status' => 'pending'
+            ]);
 
             return $order;
         });
@@ -155,7 +159,7 @@ class OrderController extends Controller
 
             $order->update([
                 'status' => 'cancelled',
-                'payment_status' => $order->payment_status === 'paid' ? 'refund_pending' : $order->payment_status,
+
             ]);
 
             return $order;

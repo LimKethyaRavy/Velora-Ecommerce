@@ -23,8 +23,8 @@ class OrderCreated implements ShouldBroadcast
      public Orders $order
 
     )
-    
-       
+
+
      {}
 
     /**
@@ -51,6 +51,7 @@ class OrderCreated implements ShouldBroadcast
         'order_id' => $this->order->id,
         'total_amount' => $this->order->total_amount,
         'status' => $this->order->status,
+        'payment_method' => $this->order->payment_method,
         'payment_status' => $this->order->payment_status
     ];
     }

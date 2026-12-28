@@ -38,6 +38,9 @@ import AdminOrder from "./page/admin/Order/AdminOrder";
 import AdminOrderDetail from "./page/admin/Order/AdminOrderDetail";
 import AdminProfile from "./page/admin/AdminProfile/AdminProfile";
 import AdminPayment from "./page/admin/payments/AdminPayment";
+// import OrderTracking from "./components/public-site-components/Order-Tracking/OrderTracking";
+import OrderTrackingPage from "./page/public_site/OrderTrackingPage/OrderTrackingPage";
+
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -152,13 +155,16 @@ function App() {
 
         <Route path="checkout" element={<Checkout />} />
 
+        <Route path="ordertracking" element={<OrderTrackingPage />} />
+        <Route path="ordertracking/:id" element={<OrderTrackingPage />} />
+
         <Route path="/admin/login" element={<LoginScreen />} />
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/login" replace />} />
 
           <Route path="storefront" element={<HomePage />} />
-          <Route path="dashboard" element={<Dashboard/>} />
+          <Route path="dashboard" element={<Dashboard />} />
           <Route path="profile" element={<AdminProfile />} />
           <Route path="products" element={<ProductFeature />} />
           <Route path="products/create" element={<ProductFormPage />} />
@@ -176,7 +182,6 @@ function App() {
           <Route path="admin_order/:id" element={<AdminOrderDetail />} />
           <Route path="orders/:id" element={<AdminOrderDetail />} />
           <Route path="admin_payment" element={<AdminPayment />} />
-          
         </Route>
       </Routes>
     </BrowserRouter>

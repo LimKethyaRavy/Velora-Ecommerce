@@ -104,6 +104,7 @@ Route::prefix('image')->group(function () {
 Route::middleware('auth:sanctum')->prefix('orders')->group(function () {
 
     Route::get('/', [OrderController::class, 'index']);
+    Route::get('/{id}', [OrderController::class, 'show']);
     Route::post('/create', [OrderController::class, 'store']);
 });
 
