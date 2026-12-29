@@ -91,6 +91,15 @@ const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const logoutAdmin = () => {
+  localStorage.removeItem("admin_token");
+  localStorage.removeItem("admin_user");
+  localStorage.removeItem("velora_admin_notification");
+
+  setAdminToken(null);
+  setAdminUser(null);
+};
+
   const logoutPublic = async () => {
     try {
       await authService.logout();
@@ -173,6 +182,7 @@ const AuthProvider = ({ children }) => {
         loginPublic,
         loginPublicWithToken,
         logoutPublic,
+        logoutAdmin
       }}
     >
       {children}

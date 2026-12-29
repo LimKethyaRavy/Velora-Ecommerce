@@ -85,6 +85,20 @@ Route::middleware(['auth:sanctum', 'admin'])
     ->prefix('admin')
     ->group(function () {
 
+        Route::post('/session/heartbeat', function (Request $request) {
+
+            $token = $request->user()->currentAccessToken();
+
+            $token->forceFill([
+                'last_activity_at' => now(),
+            ])->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Admin session is active.',
+            ]);
+        });
+
         Route::prefix('categories')->group(function () {
             Route::post('/', [CategoryController::class, 'store']);
             Route::put('/{id}', [CategoryController::class, 'update']);

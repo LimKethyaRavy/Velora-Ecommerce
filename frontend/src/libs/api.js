@@ -12,13 +12,19 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token =
-    localStorage.getItem("public_token") ||
-    localStorage.getItem("oauth_token") ||
-    localStorage.getItem("facebook_auth") ||
-    localStorage.getItem("auth_token") ||
-    localStorage.getItem("admin_token") ||
-    localStorage.getItem("token");
+
+  const isAdminRequest = config.url?.startsWith('/admin');
+
+  const token = isAdminRequest
+    ? localStorage.getItem('admin_token')
+    : (
+        localStorage.getItem('public_token') ||
+        localStorage.getItem('oauth_token') ||
+        localStorage.getItem('facebook_auth') ||
+        localStorage.getItem('auth_token') ||
+        localStorage.getItem('token')
+      )
+
   
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

@@ -10,11 +10,14 @@ const AdminLayout = () => {
   const { adminToken, adminUser } = useAuth()
   const role = String(adminUser?.role ?? '').toLowerCase()
 
+  const ADMIN_ROLES = ['super_admin', 'admin', 'staff'];
+
+
   if (!adminToken) {
     return <Navigate to="/admin/login" state={{ from: location }} replace />
   }
 
-  if (role !== 'admin') {
+  if (!ADMIN_ROLES.includes(role)) {
     return <Navigate to="/home" replace />
   }
 
