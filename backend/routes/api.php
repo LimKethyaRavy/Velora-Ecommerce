@@ -44,60 +44,26 @@ Route::get('/auth/facebook', [AuthController::class, 'redirectToFacebook']);
 
 Route::get('/auth/facebook/callback', [AuthController::class, 'handelFacebookCallBack']);
 
-Route::get('/suppliers/all', [SupplierController::class, 'index'])->name('suppliers.index');
-
-Route::post('/suppliers/create', [SupplierController::class, 'store'])->name('suppliers.store');
-
-Route::put('/suppliers/{id}', [SupplierController::class, 'update'])->name('suppliers.update');
-
-Route::get('/suppliers/show/{id}', [SupplierController::class, 'show'])->name('suppliers.show');
-
-Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
-
+Route::get('/suppliers/all', [SupplierController::class, 'index']);
 
 Route::prefix('categories')->group(function () {
-
     Route::get('/all', [CategoryController::class, 'index']);
-    Route::post('/', [CategoryController::class, 'store']);
-    Route::put('/{id}', [CategoryController::class, 'update']);
     Route::get('/{id}', [CategoryController::class, 'show']);
-    Route::delete('/{id}', [CategoryController::class, 'destroy']);
 });
 
 Route::prefix('product')->group(function () {
-
     Route::get('/all', [ProductController::class, 'index']);
-    Route::post('/create', [ProductController::class, 'store']);
     Route::get('/{id}', [ProductController::class, 'show']);
-    Route::put('/update/{id}', [ProductController::class, 'update']);
-    Route::delete('/delete/{id}', [ProductController::class, 'destroy']);
 });
 
 Route::prefix('variant')->group(function () {
-
     Route::get('/', [ProductVariantController::class, 'index']);
-
-    Route::post('/', [ProductVariantController::class, 'store']);
-
     Route::get('/{id}', [ProductVariantController::class, 'show']);
-
-    Route::put('/update/{id}', [ProductVariantController::class, 'update']);
-
-    Route::delete('/delete/{id}', [ProductVariantController::class, 'destroy']);
 });
 
-
 Route::prefix('image')->group(function () {
-
     Route::get('/', [ProductImageController::class, 'index']);
-
-    Route::post('/', [ProductImageController::class, 'store']);
-
     Route::get('/{id}', [ProductImageController::class, 'show']);
-
-    Route::put('/update/{id}', [ProductImageController::class, 'update']);
-
-    Route::delete('/delete/{id}', [ProductImageController::class, 'destroy']);
 });
 
 
@@ -115,9 +81,40 @@ Route::middleware('auth:sanctum')->prefix('payments/khqr')->group(function () {
 });
 
 
-Route::middleware(['auth:sanctum'])
+Route::middleware(['auth:sanctum', 'admin'])
     ->prefix('admin')
     ->group(function () {
+
+        Route::prefix('categories')->group(function () {
+            Route::post('/', [CategoryController::class, 'store']);
+            Route::put('/{id}', [CategoryController::class, 'update']);
+            Route::delete('/{id}', [CategoryController::class, 'destroy']);
+        });
+
+        Route::prefix('product')->group(function () {
+            Route::post('/create', [ProductController::class, 'store']);
+            Route::put('/update/{id}', [ProductController::class, 'update']);
+            Route::delete('/delete/{id}', [ProductController::class, 'destroy']);
+        });
+
+        Route::prefix('variant')->group(function () {
+            Route::post('/', [ProductVariantController::class, 'store']);
+            Route::put('/update/{id}', [ProductVariantController::class, 'update']);
+            Route::delete('/delete/{id}', [ProductVariantController::class, 'destroy']);
+        });
+
+        Route::prefix('image')->group(function () {
+            Route::post('/', [ProductImageController::class, 'store']);
+            Route::put('/update/{id}', [ProductImageController::class, 'update']);
+            Route::delete('/delete/{id}', [ProductImageController::class, 'destroy']);
+        });
+
+        Route::prefix('suppliers')->group(function () {
+            Route::post('/create', [SupplierController::class, 'store']);
+            Route::put('/{id}', [SupplierController::class, 'update']);
+            Route::get('/show/{id}', [SupplierController::class, 'show']);
+            Route::delete('/{id}', [SupplierController::class, 'destroy']);
+        });
 
         Route::get('/orders', [AdminOrderController::class, 'index']);
 
@@ -137,28 +134,19 @@ Route::middleware(['auth:sanctum'])
         ]);
 
         Route::post('/orders/{orderId}/confirm-cod-payment', [PaymentController::class, 'confirmCodPayments']);
-        
+
+        Route::prefix('payments')->group(function () {
+            Route::get('/', [AdminPaymentController::class, 'index']);
+            Route::get('/statistics', [AdminPaymentController::class, 'statistics']);
+            Route::get('/{id}', [AdminPaymentController::class, 'show']);
+        });
+
+        Route::prefix('dashboard')->group(function () {
+            Route::get('/statistics', [AdminDashboardController::class, 'statistics']);
+            Route::get('/revenue', [AdminDashboardController::class, 'revenue']);
+            Route::get('/order-status', [AdminDashboardController::class, 'orderStatus']);
+            Route::get('/payment-methods', [AdminDashboardController::class, 'paymentMethod']);
+            Route::get('/top-sellings', [AdminDashboardController::class, 'topProducts']);
+            Route::get('/recent-order', [AdminDashboardController::class, 'recentOrder']);
+        });
     });
-
-Route::prefix('admin/payments')->group(function () {
-    Route::get('/', [AdminPaymentController::class, 'index']);
-    Route::get('/statistics', [AdminPaymentController::class, 'statistics']);
-    Route::get('/{id}', [AdminPaymentController::class, 'show']);
-});
-
-Route::get('/admin/dashboard/statistics', [AdminDashboardController::class, 'statistics']);
-Route::get('/admin/dashboard/revenue', [
-    AdminDashboardController::class,
-    'revenue'
-]);
-Route::get('/admin/dashboard/order-status', [
-    AdminDashboardController::class,
-    'orderStatus'
-]);
-
-Route::get('/admin/dashboard/payment-methos', [AdminDashboardController::class, 'paymentMethod']);
-Route::get('/admin/dashboard/payment-methods', [AdminDashboardController::class, 'paymentMethod']);
-
-Route::get('/admin/dashboard/top-sellings', [AdminDashboardController::class, 'topProducts']);
-
-Route::get('/admin/dashboard/recent-order', [AdminDashboardController::class, 'recentOrder']);

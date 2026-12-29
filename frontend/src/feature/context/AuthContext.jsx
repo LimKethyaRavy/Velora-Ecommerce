@@ -4,6 +4,14 @@ import { authService } from "../../service/public-site-auth";
 
 const AuthContext = createContext(null);
 
+
+const ADMIN_ROLE= ['super_admin', 'admin', 'staff'];
+
+const hasAdminrole = (role) => {
+ return ADMIN_ROLE.includes(String(role ?? "").toLocaleLowerCase());
+
+}
+
 const AuthProvider = ({ children }) => {
   // ==============Admin Auth ===============
 
@@ -13,10 +21,12 @@ const AuthProvider = ({ children }) => {
     return saved ? JSON.parse(saved) : null;
   });
 
+
+
   const [adminToken, setAdminToken] = useState(() =>
     localStorage.getItem("admin_token"),
   );
-  const isAdminAuthenticated = !!adminToken;
+  const isAdminAuthenticated = !!adminToken && hasAdminrole(adminUser?.role);
 
   const [user, setUser] = useState(() => {
     const saved =
@@ -36,7 +46,7 @@ const AuthProvider = ({ children }) => {
     const data = await loginAdmin(credential);
     const role = String(data.user?.role ?? "").toLowerCase();
 
-    if (role !== "admin") {
+    if (!hasAdminrole(role)) {
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
       setAdminToken(null);
@@ -63,7 +73,7 @@ const AuthProvider = ({ children }) => {
     localStorage.setItem("auth_token", data.token);
     localStorage.setItem("facebook_auth", data.token);
 
-    if (role === "admin") {
+    if (hasAdminrole(role)) {
       localStorage.setItem("admin_token", data.token);
       localStorage.setItem("admin_user", JSON.stringify(data.user));
       setAdminToken(data.token);
@@ -118,7 +128,7 @@ const AuthProvider = ({ children }) => {
     localStorage.setItem("public_user", JSON.stringify(resolvedUser));
     setUser(resolvedUser);
 
-    if (role === "admin") {
+    if (hasAdminrole(role)) {
       localStorage.setItem("admin_token", oauthtoekn);
       localStorage.setItem("admin_user", JSON.stringify(resolvedUser));
       setAdminToken(oauthtoekn);

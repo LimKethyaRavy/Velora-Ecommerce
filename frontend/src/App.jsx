@@ -40,7 +40,7 @@ import AdminProfile from "./page/admin/AdminProfile/AdminProfile";
 import AdminPayment from "./page/admin/payments/AdminPayment";
 // import OrderTracking from "./components/public-site-components/Order-Tracking/OrderTracking";
 import OrderTrackingPage from "./page/public_site/OrderTrackingPage/OrderTrackingPage";
-
+import ProtectedAdminRoute from "./Guard/ProtectedAdminRoute";
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -159,7 +159,14 @@ function App() {
 
         <Route path="/admin/login" element={<LoginScreen />} />
 
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route
+          path="/admin"
+          element={
+            <ProtectedAdminRoute>
+              <AdminLayout />
+            </ProtectedAdminRoute>
+          }
+        >
           <Route index element={<Navigate to="/admin/login" replace />} />
 
           <Route path="storefront" element={<HomePage />} />
