@@ -151,12 +151,11 @@ function App() {
           <Route path="cart" element={<CartPage />} />
 
           <Route path="wishlist" element={<WishlistPage />} />
+          <Route path="ordertracking" element={<OrderTrackingPage />} />
+          <Route path="ordertracking/:id" element={<OrderTrackingPage />} />
         </Route>
 
         <Route path="checkout" element={<Checkout />} />
-
-        <Route path="ordertracking" element={<OrderTrackingPage />} />
-        <Route path="ordertracking/:id" element={<OrderTrackingPage />} />
 
         <Route path="/admin/login" element={<LoginScreen />} />
 

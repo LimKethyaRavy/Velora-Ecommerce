@@ -71,7 +71,7 @@ class PaymentController extends Controller
             ]);
         }
 
-    
+
         $qrResult = $this->khqrService->generateQr(
             billNumber: $referenceNo,
             amount: $formattedAmount,
@@ -86,7 +86,7 @@ class PaymentController extends Controller
             ], 400);
         }
 
-      
+
         $payment = Payments::create([
             'order_id'       => $order->id,
             'amount'         => $amount,
@@ -132,7 +132,7 @@ class PaymentController extends Controller
             ]);
         }
 
-      
+
         if (!$payment->md5) {
             return response()->json([
                 'status' => 'error',
@@ -140,7 +140,7 @@ class PaymentController extends Controller
             ], 400);
         }
 
-  
+
         $verification = $this->khqrService->verifyTransaction(
             $payment->md5
         );
@@ -213,6 +213,55 @@ class PaymentController extends Controller
             'status' => 'pending',
             'paid' => false,
             'message' => 'Payment not completed yet.',
+        ]);
+    }
+    public function confirmCodPayments(Request $request, int $orderId): JsonResponse
+    {
+        $adminId = $request->user()->id;
+
+        $order = DB::transaction(function () use ($orderId, $adminId) {
+
+            $order = Orders::lockForUpdate()->findOrFail($orderId);
+
+            if ($order->status !== 'delivered') {
+                abort(409, 'Order must be delivered before confirming cash.');
+            }
+
+            $payment = Payments::where('order_id', $order->id)
+                ->where('payment_method', 'cash_on_delivery')
+                ->lockForUpdate()
+                ->latest()
+                ->first();
+
+            if (!$payment) {
+                abort(404, 'COD payment not found.');
+            }
+
+            if ($payment->payment_status !== 'pending') {
+                abort(409, 'This payment cannot be confirmed.');
+            }
+
+            $payment->update([
+                'payment_status' => 'paid',
+                'collected_by' => $adminId,
+                'paid_at' => now(),
+            ]);
+
+            $order->update([
+                'payment_status' => 'paid',
+            ]);
+
+            return $order;
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Cash received successfully.',
+            'data' => $order->load([
+                'user',
+                'orderItem.variants',
+                'latestpayments',
+            ]),
         ]);
     }
 }

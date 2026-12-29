@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 
 import AccouncementBar from "../components/shared/AccouncementBar.jsx";
 import Navbar from "../components/shared/Navbar.jsx";
+import Footer from "../components/FOOTER/Footer.jsx";
 
 const PublicLayout = () => {
   return (
@@ -11,9 +12,11 @@ const PublicLayout = () => {
 
       <Navbar />
 
-      <main>
+      <main className="flex-1">
         <Outlet />
       </main>
+
+      <Footer />
     </div>
   );
 };

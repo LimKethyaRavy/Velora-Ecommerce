@@ -295,7 +295,8 @@ const Checkout = () => {
         delivery_note: shippingInfo.delivery_note.trim(),
       },
 
-      payment_method: paymentMethod,
+      payment_method:
+        paymentMethod === "bakong" ? "bakong_khqr" : "cash_on_delivery",
 
       items: cartItem.map((item) => ({
         product_variant_id: item.variant_id,

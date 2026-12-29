@@ -17,8 +17,10 @@ import { getRevenue } from "@/service/AdminDashboardSerice";
 import { getOrderStatus } from "@/service/AdminDashboardSerice";
 import { getTopProduct } from "@/service/AdminDashboardSerice";
 import { getRecentOrder } from "@/service/AdminDashboardSerice";
+import { useAdminNotifications } from "@/feature/context/AdminNotificationContext";
 
 const Dashboard = () => {
+  const { latestOrderEvent } = useAdminNotifications();
 
   const [statistics, setStatistices] = useState({
   total_order: 0,
@@ -144,6 +146,19 @@ useEffect(() => {
 }, []);
 
 const [recentOrder, setRecentOrder] = useState([]);
+
+useEffect(() => {
+  if (!latestOrderEvent) return;
+
+  setStatistices((current) => ({
+    ...current,
+    total_orders: Number(current.total_orders ?? 0) + 1,
+    pending_orders:
+      String(latestOrderEvent.status).toLowerCase() === "pending"
+        ? Number(current.pending_orders ?? 0) + 1
+        : current.pending_orders,
+  }));
+}, [latestOrderEvent]);
 
 useEffect(() => {
 

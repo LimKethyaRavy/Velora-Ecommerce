@@ -1,11 +1,15 @@
-
 import React from "react";
 
-const PaymentInfo = ({ payment, order }) => {
-  const paymentMethod = payment?.payment_method || "cash_on_delivery";
+const PaymentInfo = ({ payment, order, onConfirmCod, confirmingCod }) => {
+  const paymentMethod = payment?.payment_method || "Unknown";
   const paymentStatus = payment?.payment_status || order?.payment_status;
 
   const isPaid = paymentStatus === "paid";
+
+  const canConfirmCod =
+    order?.status === "delivered" &&
+    payment?.payment_method === "cash_on_delivery" &&
+    payment?.payment_status === "pending";
 
   const formatMethod = (method) => {
     switch (method) {
@@ -51,9 +55,7 @@ const PaymentInfo = ({ payment, order }) => {
 
         <div className="flex justify-between gap-4">
           <span className="text-gray-500">Currency</span>
-          <span className="uppercase">
-            {payment?.currency || "USD"}
-          </span>
+          <span className="uppercase">{payment?.currency || "USD"}</span>
         </div>
 
         {payment?.bakong_txn_hash && (
@@ -68,12 +70,23 @@ const PaymentInfo = ({ payment, order }) => {
         {payment?.paid_at && (
           <div className="flex justify-between gap-4">
             <span className="text-gray-500">Paid At</span>
-            <span>
-              {new Date(payment.paid_at).toLocaleString()}
-            </span>
+            <span>{new Date(payment.paid_at).toLocaleString()}</span>
           </div>
         )}
       </div>
+
+      {canConfirmCod && (
+        <div className="border-t pt-4">
+          <button
+            type="button"
+            onClick={onConfirmCod}
+            disabled={confirmingCod}
+            className="w-full rounded-lg bg-green-600 px-4 py-3 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {confirmingCod ? "Confirming..." : "Confirm Cash Received"}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

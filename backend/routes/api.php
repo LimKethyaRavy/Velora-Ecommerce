@@ -135,6 +135,9 @@ Route::middleware(['auth:sanctum'])
             AdminOrderController::class,
             'updateStatus'
         ]);
+
+        Route::post('/orders/{orderId}/confirm-cod-payment', [PaymentController::class, 'confirmCodPayments']);
+        
     });
 
 Route::prefix('admin/payments')->group(function () {

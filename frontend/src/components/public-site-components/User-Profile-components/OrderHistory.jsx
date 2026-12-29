@@ -1,50 +1,75 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Package,
-  Truck,
   CheckCircle,
   Clock,
   ArrowUpRight,
 } from "lucide-react";
-
-const sampleOrders = [
-  {
-    id: "VEL-00125",
-    date: "Dec 12, 2026",
-    items: 2,
-    total: 59.98,
-    status: "Delivered",
-  },
-  {
-    id: "VEL-00124",
-    date: "Dec 10, 2026",
-    items: 1,
-    total: 29.99,
-    status: "Processing",
-  },
-  {
-    id: "VEL-00123",
-    date: "Dec 05, 2026",
-    items: 3,
-    total: 89.97,
-    status: "Shipped",
-  },
-];
+import { getOrder } from "@/service/Order";
+import { DotsRing } from "@/components/dots-ring";
 
 const OrderHistory = () => {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getOrder();
+        const paginatedOrders = response?.data ?? response;
+        setOrders(
+          Array.isArray(paginatedOrders?.data)
+            ? paginatedOrders.data
+            : Array.isArray(paginatedOrders)
+              ? paginatedOrders
+              : [],
+        );
+      } catch (err) {
+        console.error("Failed to fetch orders:", err);
+        setError("Unable to load your orders.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, []);
+
   const getStatusStyle = (status) => {
-    switch (status) {
-      case "Delivered":
+    switch (String(status).toLowerCase()) {
+      case "delivered":
         return "bg-green-50 text-green-700";
-      case "Processing":
+      case "processing":
         return "bg-yellow-50 text-yellow-700";
-      case "Shipped":
+      case "shipped":
         return "bg-blue-50 text-blue-700";
+      case "cancelled":
+        return "bg-red-50 text-red-700";
       default:
         return "bg-gray-100 text-gray-600";
     }
   };
+
+  const processingCount = orders.filter(
+    (order) => String(order.status).toLowerCase() === "processing",
+  ).length;
+  const deliveredCount = orders.filter(
+    (order) => String(order.status).toLowerCase() === "delivered",
+  ).length;
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[300px] items-center justify-center">
+        <DotsRing className="size-9 text-slate-700" />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full space-y-8">
@@ -66,19 +91,25 @@ const OrderHistory = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="border border-gray-200 p-5">
           <Package className="mb-4 text-gray-400" size={22} />
-          <p className="text-2xl font-semibold text-black">03</p>
+          <p className="text-2xl font-semibold text-black">
+            {String(orders.length).padStart(2, "0")}
+          </p>
           <p className="mt-1 text-sm text-gray-500">Total Orders</p>
         </div>
 
         <div className="border border-gray-200 p-5">
           <Clock className="mb-4 text-yellow-600" size={22} />
-          <p className="text-2xl font-semibold text-black">01</p>
+          <p className="text-2xl font-semibold text-black">
+            {String(processingCount).padStart(2, "0")}
+          </p>
           <p className="mt-1 text-sm text-gray-500">Processing</p>
         </div>
 
         <div className="border border-gray-200 p-5">
           <CheckCircle className="mb-4 text-green-600" size={22} />
-          <p className="text-2xl font-semibold text-black">01</p>
+          <p className="text-2xl font-semibold text-black">
+            {String(deliveredCount).padStart(2, "0")}
+          </p>
           <p className="mt-1 text-sm text-gray-500">Delivered</p>
         </div>
       </div>
@@ -89,8 +120,21 @@ const OrderHistory = () => {
           Recent Orders
         </h2>
 
-        <div className="border border-gray-200">
-          {sampleOrders.map((order) => (
+        {error && (
+          <p className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        {!error && orders.length === 0 && (
+          <div className="border border-gray-200 p-10 text-center text-sm text-gray-500">
+            You have no orders yet.
+          </div>
+        )}
+
+        {orders.length > 0 && (
+          <div className="border border-gray-200">
+          {orders.map((order) => (
             <div
               key={order.id}
               className="flex flex-col justify-between gap-5 border-b border-gray-200 p-5 last:border-b-0 md:flex-row md:items-center"
@@ -102,13 +146,18 @@ const OrderHistory = () => {
 
                 <div>
                   <h3 className="font-semibold text-black">
-                    {order.id}
+                    VEL-{String(order.id).padStart(5, "0")}
                   </h3>
                   <p className="mt-1 text-sm text-gray-500">
-                    {order.date} · {order.items} items
+                    {new Date(order.created_at).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}{" "}
+                    · {order.order_item?.length ?? 0} items
                   </p>
                   <p className="mt-2 text-sm font-medium text-black">
-                    ${order.total.toFixed(2)}
+                    ${Number(order.total_amount).toFixed(2)}
                   </p>
                 </div>
               </div>
@@ -120,14 +169,18 @@ const OrderHistory = () => {
                   {order.status}
                 </span>
 
-                <button className="flex items-center gap-1 text-sm font-medium text-black hover:underline">
+                <Link
+                  to={`/ordertracking/${order.id}`}
+                  className="flex items-center gap-1 text-sm font-medium text-black hover:underline"
+                >
                   Details
                   <ArrowUpRight size={15} />
-                </button>
+                </Link>
               </div>
             </div>
           ))}
-        </div>
+          </div>
+        )}
       </div>
 
     </div>

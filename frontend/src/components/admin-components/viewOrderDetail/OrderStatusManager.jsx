@@ -1,9 +1,13 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DotsRing } from "@/components/dots-ring";
 
 const OrderStatusManager = ({ status, onStatusChange, updating }) => {
   const [selectedStatus, setSelectedStatus] = useState(status);
+
+  useEffect(() => {
+    setSelectedStatus(status);
+  }, [status]);
 
   const statuses = [
     { value: "pending", label: "Pending" },

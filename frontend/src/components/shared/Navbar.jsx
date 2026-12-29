@@ -319,7 +319,7 @@ const Navbar = () => {
                       </Link>
 
                       <Link
-                        to="/orders"
+                        to="/profile?section=orders"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2 text-xs text-gray-700 hover:bg-[#f5f3f1] hover:text-[#a58b73] transition-colors"
                       >
@@ -539,7 +539,7 @@ const Navbar = () => {
                     </Link>
 
                     <Link
-                      to="/orders"
+                      to="/profile?section=orders"
                       onClick={closeMenu}
                       className="flex items-center gap-2 py-2 text-sm text-gray-700 hover:text-[#a58b73]"
                     >

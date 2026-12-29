@@ -16,11 +16,19 @@ const COLORS = {
   delivered: "#10B981",
   cancelled: "#EF4444",
 };
-const OrderStatus = ({ data = [] }) => {
-  const chartData = data.map((item) => ({
-    name: item.status,
-    value: Number(item.total),
-  }));
+const OrderStatus = ({ data = [], statistics, loading = false }) => {
+  const chartData =
+    Array.isArray(data) && data.length
+      ? data.map((item) => ({
+          name: item.status,
+          value: Number(item.total),
+        }))
+      : ["pending", "processing", "shipped", "delivered", "cancelled"]
+          .filter((status) => Number(statistics?.[status]) > 0)
+          .map((status) => ({
+            name: status,
+            value: Number(statistics[status]),
+          }));
 
   const totalOrders = chartData.reduce((sum, item) => sum + item.value, 0);
 
@@ -34,6 +42,11 @@ const OrderStatus = ({ data = [] }) => {
       </div>
 
       <div className="relative h-72">
+        {loading && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70">
+            <DotsRing className="size-8 text-slate-700" />
+          </div>
+        )}
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie

@@ -1,13 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/feature/context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import ProfileSidebar from "@/components/public-site-components/User-Profile-components/ProfileSidebar";
 import ProfileOverview from "@/components/public-site-components/User-Profile-components/ProfileOverview";
 import OrderHistory from "@/components/public-site-components/User-Profile-components/OrderHistory";
 const UserProfile = () => {
   const { user, isAuthenticate, logoutPublic } = useAuth();
   const naviagte = useNavigate();
-  const [activeSection, setActiveSection] = useState("overview");
+  const [searchParams] = useSearchParams();
+  const initialSection = searchParams.get("section");
+  const [activeSection, setActiveSection] = useState(
+    ["overview", "orders", "addresses", "security"].includes(initialSection)
+      ? initialSection
+      : "overview",
+  );
+
+  useEffect(() => {
+    const section = searchParams.get("section");
+
+    if (["overview", "orders", "addresses", "security"].includes(section)) {
+      setActiveSection(section);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!isAuthenticate) {
