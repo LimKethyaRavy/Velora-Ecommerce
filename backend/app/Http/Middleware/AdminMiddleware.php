@@ -16,7 +16,7 @@ class AdminMiddleware
             'staff'
         ];
 
-        private const INACTIVITY_LIMIT = 60;
+        private const INACTIVITY_LIMIT = 3;
 
     public function handle(Request $request, Closure $next): Response
     {

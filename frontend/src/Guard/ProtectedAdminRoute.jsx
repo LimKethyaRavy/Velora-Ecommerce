@@ -5,7 +5,7 @@ import { useAuth } from "@/feature/context/AuthContext";
 const ADMIN_ROLES = ["super_admin", "admin", "staff"];
 
 const ProtectedAdminRoute = ({ children }) => {
-  const { adminUser, isAdminAuthenticated, isAuthenticate, user } = useAuth();
+  const { adminUser, isAdminAuthenticated } = useAuth();
 
   const role = String(adminUser?.role ?? "").toLowerCase();
 
@@ -15,12 +15,6 @@ const ProtectedAdminRoute = ({ children }) => {
     return children;
   }
 
-  //=================== Logged-in customer should return to the public homepage.============
-  if (isAuthenticate && user) {
-    return <Navigate to="/home" replace />;
-  }
-
-  //============ Not authenticated: go to admin login.=============
   return <Navigate to="/admin/login" replace />;
 };
 

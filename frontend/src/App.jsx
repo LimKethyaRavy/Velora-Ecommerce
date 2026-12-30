@@ -41,6 +41,14 @@ import AdminPayment from "./page/admin/payments/AdminPayment";
 // import OrderTracking from "./components/public-site-components/Order-Tracking/OrderTracking";
 import OrderTrackingPage from "./page/public_site/OrderTrackingPage/OrderTrackingPage";
 import ProtectedAdminRoute from "./Guard/ProtectedAdminRoute";
+import useAdminSession from "./hook/useAdminSession";
+
+  function AdminSessionManager() {
+    useAdminSession();
+
+    return null;
+  }
+
 function ProductFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -49,6 +57,9 @@ function ProductFormPage() {
   const [suppliers, setSuppliers] = useState([]);
   const [initialValues, setInitialValues] = useState(null);
   const [loading, setLoading] = useState(true);
+
+
+
 
   useEffect(() => {
     const loadFormData = async () => {
@@ -125,6 +136,8 @@ function ProductFormPage() {
 function App() {
   return (
     <BrowserRouter>
+
+    <AdminSessionManager />
       <Routes>
         <Route path="/" element={<PublicLayout />}>
           <Route path="/register" element={<Register />} />

@@ -11,10 +11,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Socialite\Facades\Socialite;
+use App\Mail\SentOtpMail;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Throwable;
 
 class AuthController extends Controller
 {
+
+    private const ADMIN_ROLE = ['supder_admin', 'admin', 'staff'];
+
     public function index(): JsonResponse
     {
         $users = User::latest()->get();
@@ -260,5 +267,21 @@ class AuthController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    private function sendAdminLoginOtp(User $user): void
+    {
+
+        $emailKey = hash('sha256', strtolower($user->email));
+
+        $otp = (string) random_int(100000, 99999);
+
+        Cache::put("velora:otp:login:{$emailKey}", Hash::make($otp), now()->addMinutes(3));
+
+        Cache::forget("velora:otp:login:attempts:{$emailKey}");
+
+        Mail::to($user->email)->send(
+            new SentOtpMail($otp, "login")
+        );
     }
 }

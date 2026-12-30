@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useState } from "react";
 import { loginAdmin } from "../../service/AdminAuth";
 import { authService } from "../../service/public-site-auth";
 
@@ -91,14 +91,14 @@ const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const logoutAdmin = () => {
+  const logoutAdmin = useCallback(() => {
   localStorage.removeItem("admin_token");
   localStorage.removeItem("admin_user");
   localStorage.removeItem("velora_admin_notification");
 
   setAdminToken(null);
   setAdminUser(null);
-};
+});
 
   const logoutPublic = async () => {
     try {

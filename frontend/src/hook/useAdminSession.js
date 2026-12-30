@@ -1,19 +1,20 @@
-import React from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/feature/context/AuthContext";
 import { api } from "@/libs/api";
 
-const INACTIVITY_LIMIT = 60 * 60 * 1000;
+const INACTIVITY_LIMIT = 3 * 60 * 1000;
 const HEARTBEAT_INTERVAL = 30 * 1000;
 
 const ADMIN_ROLES = ["super_admin", "admin", "staff"];
+
 const useAdminSession = () => {
   const { adminToken, adminUser, logoutAdmin } = useAuth();
-
   const navigate = useNavigate();
-  const lastInteraction = useRef(Date.now());
+
   const hasActivity = useRef(false);
   const expired = useRef(false);
+  const isSending = useRef(false);
 
   useEffect(() => {
     const role = String(adminUser?.role ?? "").toLowerCase();
@@ -24,16 +25,23 @@ const useAdminSession = () => {
 
     let inactivityTimer;
 
+    // Reset this when a new session effect starts.
+    expired.current = false;
+    hasActivity.current = false;
+    isSending.current = false;
+
     const expireSession = () => {
       if (expired.current) return;
 
       expired.current = true;
+
       logoutAdmin();
       navigate("/admin/login", { replace: true });
     };
 
     const resetInactivityTimer = () => {
-      lastInteraction.current = Date.now();
+      if (expired.current) return;
+
       hasActivity.current = true;
 
       clearTimeout(inactivityTimer);
@@ -58,27 +66,37 @@ const useAdminSession = () => {
       });
     });
 
-    // Initial heartbeat when entering an admin-enabled area.
-    const sendHeartbeat = async () => {
+    const sendHeartbeat = async (force = false) => {
+      if (isSending.current || (!force && !hasActivity.current)) {
+        return;
+      }
+
+      // Consume current activity before sending.
+      // New activity during the request will set it back to true.
+      hasActivity.current = false;
+      isSending.current = true;
+
       try {
         await api.post("/admin/session/heartbeat");
-        hasActivity.current = false;
       } catch (error) {
         if (error.response?.status === 401) {
           expireSession();
         } else {
+          // Retry at the next interval if the request failed.
+          hasActivity.current = true;
           console.error("Admin heartbeat failed:", error);
         }
+      } finally {
+        isSending.current = false;
       }
     };
 
+    // Start the inactivity timer and initialize backend activity.
     resetInactivityTimer();
-    sendHeartbeat();
+    sendHeartbeat(true);
 
     const heartbeatTimer = setInterval(() => {
-      if (hasActivity.current) {
-        sendHeartbeat();
-      }
+      sendHeartbeat();
     }, HEARTBEAT_INTERVAL);
 
     return () => {

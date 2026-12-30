@@ -14,11 +14,12 @@ const AdminLayout = () => {
 
 
   if (!adminToken) {
+    
     return <Navigate to="/admin/login" state={{ from: location }} replace />
   }
 
   if (!ADMIN_ROLES.includes(role)) {
-    return <Navigate to="/home" replace />
+    return <Navigate to="/admin/login" replace />
   }
 
   return (
