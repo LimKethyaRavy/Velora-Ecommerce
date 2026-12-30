@@ -47,7 +47,7 @@ class SentOtpMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'email.otp',
+            view: 'email',
         );
     }
 

@@ -109,6 +109,20 @@ class AuthController extends Controller
                 $user->save();
             }
 
+            if (in_array($user->role, self::ADMIN_ROLE, true)) {
+
+    $this->sendAdminLoginOtp($user);
+
+    return response()->json([
+        'success' => true,
+        'requires_otp' => true,
+        'message' => 'Verification code sent to your email.',
+        'email' => $user->email,
+    ], 200);
+
+            }
+
+
             $user->tokens()->delete();
             $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -274,7 +288,7 @@ class AuthController extends Controller
 
         $emailKey = hash('sha256', strtolower($user->email));
 
-        $otp = (string) random_int(100000, 99999);
+        $otp = (string) random_int(100000, 999999);
 
         Cache::put("velora:otp:login:{$emailKey}", Hash::make($otp), now()->addMinutes(3));
 
@@ -283,5 +297,76 @@ class AuthController extends Controller
         Mail::to($user->email)->send(
             new SentOtpMail($otp, "login")
         );
+    }
+
+    public function verifyAdminLoginOtp(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|string|size:6'
+        ]);
+
+        $email = strtoLower($validated['email']);
+        $emailKey = hash('sha256', $email);
+
+        $user = User::where('email', $email)->first();
+
+        if (!$user || !in_array($user->role, self::ADMIN_ROLE, true)) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired otp'
+            ], 422);
+        }
+
+        $otpKey = "velora:otp:login:{$emailKey}";
+        $attemptsKeys = "velora:otp:login:attempts:{$emailKey}";
+
+        $storeOtp = Cache::get($otpKey);
+
+        if (!$storeOtp) {
+            return response()->json([
+                'success' => false,
+                'message' => 'OTP expired. Please login again'
+            ]);
+        }
+
+        if (!Hash::check($validated['otp'], $storeOtp)) {
+            $attempts = Cache::increment($attemptsKeys);
+
+            if ($attempts === 1) {
+                Cache::put($attemptsKeys, $attempts, now()->addMinutes(5));
+            }
+
+            if ($attempts >= 5) {
+                Cache::forget($otpKey);
+                Cache::forget($attemptsKeys);
+
+                return response()->json([
+                    'suucess' => false,
+                    'message' => 'Too many incorrect attempts. Please login agiagn'
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired otp'
+            ], 422);
+        }
+
+        Cache::forget($otpKey);
+        Cache::forget($attemptsKeys);
+
+        $user->tokens()->delete();
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Admin login successful.',
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'user' => $user,
+        ], 200);
     }
 }
